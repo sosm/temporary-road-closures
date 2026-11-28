@@ -239,6 +239,11 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                             </div>
                         ))}
                     </div>
+                ) : state.error ? (
+                    <div role="alert" className="flex flex-col items-center justify-center py-12 text-center">
+                        <p className="font-bold text-destructive">Could not load closure data</p>
+                        <p className="mt-1 text-xs text-muted-foreground/60">{state.error}</p>
+                    </div>
                 ) : closures.length === 0 ? (
                     bboxTooLarge ? (
                         <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
@@ -479,24 +484,6 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                     </div>
                 </div>
             </div>
-
-            {!isAuthenticated && (
-                <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-3 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                    <div className="h-8 w-8 rounded-full bg-orange-500/20 flex items-center justify-center shrink-0">
-                        <AlertCircle className="w-4 h-4 text-orange-600" />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-orange-700 leading-none">Demo Mode Active</p>
-                        <p className="text-[8px] text-orange-600/70 uppercase font-bold tracking-tight mt-1">Updates are temporary</p>
-                    </div>
-                </div>
-            )}
-
-            {isAuthenticated && !isMobile && (
-                <div className="text-[9px] text-muted-foreground/50 text-center uppercase tracking-widest font-black py-1">
-                    API Connected & Ready
-                </div>
-            )}
         </div>
     );
 
