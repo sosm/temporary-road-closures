@@ -346,17 +346,16 @@ export const ClosuresProvider: React.FC<ClosuresProviderProps> = ({ children }) 
 
             dispatch({ type: 'SET_BBOX_TOO_LARGE', payload: false });
 
-            if (!authApi.isTokenValid()) {
-                toast.error('Authentication required. Using demo data.', {
-                    duration: 4000
-                });
-                console.log('📍 Using demo data due to auth issue');
+            const status = (error as any)?.response?.status;
+            if (status === 401) {
+                toast.error('Please log in to continue.', { duration: 4000 });
+                logout();
+            } else if (!status) {
+                toast.error('Could not reach the backend. Please try again later.', { duration: 4000 });
             } else {
-                toast.error(`Failed to load closures: ${errorMessage}`, {
-                    duration: 4000
-                });
-                console.error('❌ Error fetching closures:', errorMessage);
+                toast.error(`Failed to load closures: ${errorMessage}`, { duration: 4000 });
             }
+            console.error('❌ Error fetching closures:', errorMessage);
         }
     }, []);
 
