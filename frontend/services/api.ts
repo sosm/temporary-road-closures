@@ -36,6 +36,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        if (!error.response) {
+            backendAvailable = false;
+            window.dispatchEvent(new CustomEvent('backend:availability-changed'));
+        }
         if (error.response?.status === 401) {
             console.error('🚫 401 Unauthorized - Token may be expired');
             // Clear invalid token
@@ -636,6 +640,11 @@ function calculateStatsFromClosures(closures: Closure[]): ClosureStats {
 let useRealApi = !USE_MOCK_API;
 let backendAvailable: boolean | null = null;
 
+export const refreshBackendAvailability = async (): Promise<boolean> => {
+    backendAvailable = null;
+    return checkBackendAvailability();
+};
+
 const checkBackendAvailability = async (): Promise<boolean> => {
     if (backendAvailable !== null) {
         return backendAvailable;
@@ -667,83 +676,83 @@ const checkBackendAvailability = async (): Promise<boolean> => {
 // Main API object that switches between real and mock
 export const closuresApi = {
     getClosures: async (bbox?: BoundingBox, page: number = 1, size: number = 50): Promise<Closure[]> => {
-        const shouldUseMock = USE_MOCK_API || !(await checkBackendAvailability()) || !authApi.isTokenValid();
-
-        if (shouldUseMock) {
+        if (USE_MOCK_API) {
             console.log('📍 Using mock data for closures');
             const mockResponse = await mockClosuresApi.getClosures(bbox);
             return mockResponse.map(convertMockToBackendFormat);
         }
-
+	await checkBackendAvailability();
         const response = await realApi.getClosures(bbox);
         return response.items;
     },
 
     getClosure: async (id: number): Promise<Closure> => {
-        const shouldUseMock = USE_MOCK_API || !(await checkBackendAvailability()) || !authApi.isTokenValid();
-
-        if (shouldUseMock) {
+        if (USE_MOCK_API) {
             const mockResponse = await mockClosuresApi.getClosure(id.toString());
             return convertMockToBackendFormat(mockResponse);
         }
+	await checkBackendAvailability();
         return realApi.getClosure(id);
     },
 
     createClosure: async (data: CreateClosureData): Promise<Closure> => {
-        const shouldUseMock = USE_MOCK_API || !(await checkBackendAvailability()) || !authApi.isTokenValid();
-
-        if (shouldUseMock) {
+        if (USE_MOCK_API) {
             console.log('📝 Creating closure with mock API');
             const mockData = convertBackendToMockFormat(data);
             const mockResponse = await mockClosuresApi.createClosure(mockData);
             return convertMockToBackendFormat(mockResponse);
         }
-
+	if (!authApi.isTokenValid()) {
+            throw new Error('Unauthenticated write access!');
+	}
+	await checkBackendAvailability();
         console.log('📝 Creating closure with real API');
         return realApi.createClosure(data);
     },
 
     updateClosure: async (id: number, data: UpdateClosureData): Promise<Closure> => {
-        const shouldUseMock = USE_MOCK_API || !(await checkBackendAvailability()) || !authApi.isTokenValid();
-
-        if (shouldUseMock) {
+        if (USE_MOCK_API) {
             console.log('📝 Updating closure with mock API');
             const mockData = convertBackendToMockFormat(data as CreateClosureData);
             const mockResponse = await mockClosuresApi.updateClosure(id.toString(), mockData);
             return convertMockToBackendFormat(mockResponse);
         }
-
+	if (!authApi.isTokenValid()) {
+            throw new Error('Unauthenticated write access!');
+	}
+	await checkBackendAvailability();
         console.log('📝 Updating closure with real API');
         return realApi.updateClosure(id, data);
     },
 
     deleteClosure: async (id: number): Promise<void> => {
-        const shouldUseMock = USE_MOCK_API || !(await checkBackendAvailability()) || !authApi.isTokenValid();
-
-        if (shouldUseMock) {
+        if (USE_MOCK_API) {
             return mockClosuresApi.deleteClosure(id.toString());
         }
+	if (!authApi.isTokenValid()) {
+            throw new Error('Unauthenticated write access!');
+	}
+	await checkBackendAvailability();
         return realApi.deleteClosure(id);
     },
 
     getClosureStats: async (): Promise<ClosureStats> => {
-        const shouldUseMock = USE_MOCK_API || !(await checkBackendAvailability()) || !authApi.isTokenValid();
-
-        if (shouldUseMock) {
+        if (USE_MOCK_API) {
             console.log('📊 Using mock data for statistics');
             const mockStats = await mockClosuresApi.getClosureStats();
             return convertMockStatsToBackendFormat(mockStats);
         }
+	await checkBackendAvailability();
         return realApi.getClosureStats();
     },
 
     // Utility functions for demo
     isUsingMockData: (): boolean => {
-        return USE_MOCK_API || !useRealApi || !authApi.isTokenValid();
+        return USE_MOCK_API;
     },
 
     resetMockData: async (): Promise<void> => {
-        if (USE_MOCK_API || !useRealApi) {
+        if (USE_MOCK_API) {
             return mockClosuresApi.resetData();
         }
         throw new Error('Reset is only available when using mock data');
@@ -761,7 +770,7 @@ export const closuresApi = {
         const tokenValid = authApi.isTokenValid();
 
         return {
-            usingMock: USE_MOCK_API || !useRealApi || !tokenValid,
+            usingMock: USE_MOCK_API,
             backendUrl: API_BASE_URL,
             forceMock: USE_MOCK_API,
             backendAvailable,

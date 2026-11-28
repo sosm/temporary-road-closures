@@ -64,26 +64,26 @@ const DemoControlPanel: React.FC<DemoControlPanelProps> = ({ className = '' }) =
     };
 
     const getConnectionStatus = () => {
-        if (isAuthenticated && !apiStatus.usingMock) {
+        if (apiStatus.usingMock) {
+            return {
+                icon: Database,
+                text: 'Demo Mode',
+                color: 'text-orange-600',
+                dotBg: 'bg-orange-500'
+            };
+        } else if (apiStatus.backendAvailable) {
             return {
                 icon: Shield,
                 text: 'Backend Connected',
                 color: 'text-green-600',
                 dotBg: 'bg-green-500'
             };
-        } else if (apiStatus.backendAvailable && !isAuthenticated) {
+        } else if (apiStatus.backendAvailable == null) {
             return {
-                icon: Database,
-                text: 'Demo Mode',
-                color: 'text-orange-600',
-                dotBg: 'bg-orange-500'
-            };
-        } else if (apiStatus.usingMock) {
-            return {
-                icon: Database,
-                text: 'Demo Mode',
-                color: 'text-orange-600',
-                dotBg: 'bg-orange-500'
+                icon: AlertTriangle,
+                text: 'Checking Backend',
+                color: 'text-yellow-600',
+                dotBg: 'bg-yellow-500'
             };
         } else {
             return {
@@ -203,19 +203,6 @@ const DemoControlPanel: React.FC<DemoControlPanelProps> = ({ className = '' }) =
                             </span>
                         </div>
 
-                        {/* Backend Integration Notice */}
-                        {isAuthenticated && !apiStatus.usingMock && (
-                            <div className="bg-green-50 border border-green-200 rounded-md p-3 mt-3">
-                                <div className="flex items-start space-x-2">
-                                    <Shield className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                                    <div className="text-xs text-green-700">
-                                        <p className="font-medium mb-1">Backend Connected</p>
-                                        <p>Using live FastAPI backend with PostgreSQL/PostGIS database. All closures are saved persistently with OpenLR encoding.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
                         {/* Demo Mode Notice */}
                         {apiStatus.usingMock && (
                             <div className="bg-orange-50 border border-orange-200 rounded-md p-3 mt-3">
@@ -224,19 +211,6 @@ const DemoControlPanel: React.FC<DemoControlPanelProps> = ({ className = '' }) =
                                     <div className="text-xs text-orange-700">
                                         <p className="font-medium mb-1">Demo Mode Active</p>
                                         <p>Using sample data with 25+ closures in Chicago area. {isAuthenticated ? 'Login to backend for live data.' : 'All changes are temporary and reset on page refresh.'}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Login Required Notice */}
-                        {apiStatus.backendAvailable && !isAuthenticated && (
-                            <div className="bg-blue-50 border border-blue-200 rounded-md p-3 mt-3">
-                                <div className="flex items-start space-x-2">
-                                    <LogIn className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                                    <div className="text-xs text-blue-700">
-                                        <p className="font-medium mb-1">Backend Available</p>
-                                        <p>Backend API is running but authentication is required. Click Login in the header to connect.</p>
                                     </div>
                                 </div>
                             </div>
@@ -256,29 +230,16 @@ const DemoControlPanel: React.FC<DemoControlPanelProps> = ({ className = '' }) =
                             </div>
                         )}
 
-                        {/* Instructions */}
-                        <div className="pt-3 border-t border-gray-200">
-                            <div className="text-xs text-gray-500 space-y-1">
-                                <p>• Create new closures using the form</p>
-                                <p>• Click closures on map for details</p>
-                                <p>• Select multiple points for LineString</p>
-                                {!isAuthenticated && <p>• Login for persistent storage</p>}
-                                {apiStatus.usingMock && (
-                                    <p className="text-orange-600">• Demo changes reset on refresh</p>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* API Endpoints Info */}
-                        {isAuthenticated && (
-                            <div className="pt-3 border-t border-gray-200">
-                                <div className="text-xs text-gray-500">
-                                    <p className="font-medium mb-1">API Endpoints:</p>
-                                    <div className="space-y-1 font-mono">
-                                        <p>GET /api/v1/closures/</p>
-                                        <p>POST /api/v1/closures/</p>
-                                        <p>PUT /api/v1/closures/:id</p>
-                                    </div>
+                        {!apiStatus.forceMock && apiStatus.backendAvailable === false && (
+                            <div
+                                role="alert"
+                                className="bg-red-50 border border-red-200 rounded-md p-3 mt-3"
+                            >
+                                <div className="text-xs text-red-700">
+                                    <p className="font-medium mb-1">Backend Unavailable</p>
+                                    <p>
+                                        Live data could not be loaded. Please try again later.
+                                    </p>
                                 </div>
                             </div>
                         )}
