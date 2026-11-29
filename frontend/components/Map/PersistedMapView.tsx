@@ -47,8 +47,10 @@ export function PersistedMapView({ mapCenter }: { mapCenter: MapCenter }) {
     }
 
     isRestoring.current = true;
+    map.once("moveend", () => {
+      isRestoring.current = false;
+    });
     map.setView(center, zoom);
-    isRestoring.current = false;
 
   }, [
     map,

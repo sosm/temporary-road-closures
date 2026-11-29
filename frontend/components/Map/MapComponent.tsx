@@ -220,6 +220,7 @@ const MapEventHandler: React.FC<{
     const map = useMap();
     const { state, fetchClosures, selectClosure } = useClosures();
     const { selectedClosure } = state;
+    const wasAuthenticated = useRef(state.isAuthenticated);
     // MVT vector-tile layer for closures, plus a group for the selected
     // closure's direction arrows (drawn from full geometry, not per-tile).
     const vectorGridRef = useRef<L.Layer | null>(null);
@@ -365,9 +366,9 @@ const MapEventHandler: React.FC<{
             }
         },
         moveend: () => {
-            // Only fetch closures on moveend if we're not still loading the initial center
+            // Refetch after every completed view change, including restoration
+            // of the persisted view on initial mount or navigation.
             if (!mapCenter.loading) {
-                // Fetch closures when map bounds change
                 const bounds = map.getBounds();
                 const bbox: BoundingBox = {
                     north: bounds.getNorth(),
@@ -379,6 +380,23 @@ const MapEventHandler: React.FC<{
             }
         },
     });
+
+    // Logout clears closures from context, but doesn't move the map.
+    // Reload the current viewport after the authentication state changes.
+    useEffect(() => {
+        const justLoggedOut = wasAuthenticated.current && !state.isAuthenticated;
+        wasAuthenticated.current = state.isAuthenticated;
+
+        if (!justLoggedOut || mapCenter.loading) return;
+
+        const bounds = map.getBounds();
+        fetchClosures({
+            north: bounds.getNorth(),
+            south: bounds.getSouth(),
+            east: bounds.getEast(),
+            west: bounds.getWest(),
+        });
+    }, [state.isAuthenticated, mapCenter.loading, map, fetchClosures]);
 
     // Update route visualization (only for LineString)
     useEffect(() => {
@@ -760,37 +778,11 @@ const MapComponent: React.FC<MapComponentProps> = ({
         });
     }, [mapCenter.usingGeolocation, mapCenter.error, mapCenter.loading, setStatus]);
 
-    // Initial map load - wait for center to be determined
+    // The map event handler fetches once the persisted view and/or initial
+    // center have emitted moveend. Do not fetch a separate speculative bbox.
     useEffect(() => {
-        if (!mapCenter.loading) {
-            // Use a larger initial bounding box that makes sense for the determined center
-            let initialBounds: BoundingBox;
-
-            if (mapCenter.usingGeolocation) {
-                // If using geolocation, create a reasonable area around user's location
-                const [lat, lng] = mapCenter.center;
-                const buffer = 0.05; // Roughly 5-6 km buffer
-                initialBounds = {
-                    north: lat + buffer,
-                    south: lat - buffer,
-                    east: lng + buffer,
-                    west: lng - buffer,
-                };
-                console.log('🌍 Using geolocation-based initial bounds:', initialBounds);
-            } else {
-                // Use Chicago bounds as fallback (or adjust based on your fallback center)
-                initialBounds = {
-                    north: 42.0,
-                    south: 41.6,
-                    east: -87.3,
-                    west: -87.9,
-                };
-                console.log('🏙️ Using default Chicago bounds:', initialBounds);
-            }
-
-            fetchClosures(initialBounds);
-        }
-    }, [fetchClosures, mapCenter.loading, mapCenter.usingGeolocation, mapCenter.center]);
+        if (mapCenter.loading) return;
+    }, [mapCenter.loading]);
 
     const getMaxPoints = () => geometryType === 'Point' ? 1 : Infinity;
     const getSelectionText = () => {
