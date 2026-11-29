@@ -145,7 +145,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                         </Badge>
                         {!isMobile && (
                             <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-                                Real-time reporting
+                                In View
                             </span>
                         )}
                     </div>
