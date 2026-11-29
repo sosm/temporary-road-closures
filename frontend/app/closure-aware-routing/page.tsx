@@ -463,19 +463,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
     const renderRoutingHeader = () => (
         <div className="px-4 py-4 flex items-center justify-between shrink-0 border-b border-gray-100 bg-white">
             <div>
-                <h2 className="text-xl font-black text-slate-900 tracking-tight uppercase leading-none">Routing Engine</h2>
-                <div className="text-[10px] font-black text-slate-400 tracking-[0.2em] uppercase mt-2">
-                    {transportationMode === 'auto' && 'Avoiding road closures'}
-                    {transportationMode === 'bicycle' && 'Avoiding bicycle closures'}
-                    {transportationMode === 'pedestrian' && 'Avoiding pedestrian closures'}
-                </div>
-            </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-full px-4 py-1.5 flex items-center gap-2.5 shadow-lg transition-all active:scale-95 cursor-default">
-                <TransportationIcon className="w-3 h-3 text-white animate-pulse" />
-                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white">
-                    {transportationMode} <span className="text-blue-400">Nav</span>
-                </span>
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"></div>
+                <h2 className="text-xl font-bold tracking-tight text-foreground">Routing</h2>
             </div>
         </div>
     );

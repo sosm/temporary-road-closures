@@ -196,11 +196,6 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                 <div className="flex items-center justify-between pb-2 border-b border-gray-100 mb-2">
                 <div>
                     <h2 className="text-xl font-black text-slate-900 tracking-tight uppercase">Routing Engine</h2>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">
-                        {transportationMode === 'auto' && 'Avoiding road closures'}
-                        {transportationMode === 'bicycle' && 'Avoiding bicycle closures'}
-                        {transportationMode === 'pedestrian' && 'Avoiding pedestrian closures'}
-                    </p>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
                     <Route className="w-5 h-5 text-blue-600" />
