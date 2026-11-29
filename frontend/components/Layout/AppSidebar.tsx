@@ -86,7 +86,6 @@ export function AppSidebar() {
             </div>
             <div className="flex flex-col leading-tight">
               <span className="font-bold text-sm text-gray-900 tracking-tight">OSM Road Closures</span>
-              <span className="text-[10px] text-gray-500 font-medium">Internal Platform</span>
             </div>
           </Link>
           <SidebarTrigger className="hidden md:inline-flex ml-auto group-data-[collapsible=icon]:m-0 group-data-[collapsible=icon]:mx-auto shrink-0 transition-colors" />
