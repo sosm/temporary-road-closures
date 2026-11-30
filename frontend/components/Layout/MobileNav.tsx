@@ -85,36 +85,27 @@ export function MobileNav() {
                         <p className="text-xs font-bold text-gray-900 truncate">{user?.full_name}</p>
                         <p className="text-[10px] text-gray-500 truncate lowercase">@{user?.username}</p>
                       </div>
-                      
                       <button disabled className="w-full flex items-center px-2 py-1.5 rounded-md text-sm text-gray-400 opacity-50 cursor-not-allowed">
                         <User className="mr-2 h-4 w-4" />
                         Profile
                       </button>
-                      <Link href="/privacy" className="w-full px-2 py-1.5 text-sm text-gray-700">
-                        Privacy Policy
-                      </Link>
-                      
                       <button onClick={logout} className="w-full flex items-center px-2 py-1.5 rounded-md text-sm text-red-600 hover:bg-red-50 transition-colors">
                         <LogOut className="mr-2 h-4 w-4" />
                         Logout
                       </button>
+                      <Link href="/privacy" className="w-full px-2 py-1.5 text-sm text-gray-700">
+                        Privacy Policy
+                      </Link>
                     </div>
                   ) : (
                     <div className="p-1 space-y-2">
-                      <div className="p-3 text-center space-y-2">
-                        <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center mx-auto">
-                          <User className="w-5 h-5 text-blue-600" />
-                        </div>
-                        <p className="text-xs font-bold text-gray-600">You are in Demo Mode</p>
-                      </div>
                       <Link href="/login" passHref className="block">
                         <Button className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest rounded-xl text-[10px]">
                           <LogIn className="mr-2 h-4 w-4" />
                           Login to Report
                         </Button>
                       </Link>
-
-		      <Link href="/privacy" className="block px-2 py-1.5 text-center text-sm text-gray-700">
+                      <Link href="/privacy" className="block px-2 py-1.5 text-center text-sm text-gray-700">
                         Privacy Policy
                       </Link>
                     </div>
