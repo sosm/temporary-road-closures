@@ -413,7 +413,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                             <Textarea
                                 {...register('description', {
                                     required: 'Description is required',
-                                    minLength: { value: 10, message: 'Description must be at least 10 characters' }
+				    validate: (value) => value.trim().length >= 10 || 'Description must be at least 10 characters'
                                 })}
                                 placeholder="Describe the road closure..."
                                 className="resize-none"
@@ -829,7 +829,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                                 type="text"
                                 {...register('source', {
                                     required: 'Source is required',
-                                    minLength: { value: 2, message: 'Source must be at least 2 characters' }
+				    validate: (value) => value.trim().length >= 2 || 'Description must be at least 2 characters'
                                 })}
                                 placeholder="e.g., City of Chicago, CPD District 1"
                             />
