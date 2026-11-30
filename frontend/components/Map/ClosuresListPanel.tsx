@@ -141,13 +141,8 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                     </h2>
                     <div className="flex items-center gap-2">
                         <Badge variant="outline" className="font-mono text-[10px] py-0 rounded-full px-2">
-                            {closures.length} TOTAL
+                            TOTAL {closures.length} IN VIEW
                         </Badge>
-                        {!isMobile && (
-                            <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-                                In View
-                            </span>
-                        )}
                     </div>
                 </div>
 
@@ -189,23 +184,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                 </div>
                 <div className="flex flex-col items-center justify-center p-2 rounded-md bg-muted border border-border transition-all hover:bg-muted/80">
                     <span className="text-base font-bold text-muted-foreground leading-none">{expiredClosures}</span>
-                    <span className="text-[9px] font-bold uppercase text-muted-foreground mt-1 tracking-tighter">Old</span>
-                </div>
-            </div>
-            
-            {/* Geometry Statistics Grid - Restored Information */}
-            <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50/50 border border-orange-100 transition-all">
-                    <div className="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-sm animate-pulse" />
-                    <span className="text-[10px] font-bold text-orange-700 uppercase tracking-tighter">
-                        {pointClosures} Point{pointClosures !== 1 ? 's' : ''}
-                    </span>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 border border-primary/10 transition-all">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-sm animate-pulse" />
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-tighter">
-                        {lineStringClosures.length} Segment{lineStringClosures.length !== 1 ? 's' : ''}
-                    </span>
+                    <span className="text-[9px] font-bold uppercase text-muted-foreground mt-1 tracking-tighter">Expired</span>
                 </div>
             </div>
         </div>
@@ -444,49 +423,6 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
         </div>
     );
 
-    const renderFooter = () => (
-        <div className={cn(
-            "border-t border-border bg-muted/20 shrink-0 flex flex-col p-4 gap-3",
-            isMobile ? "pb-8" : "pb-4"
-        )}>
-            <div className="bg-background/80 border border-border/50 rounded-xl p-3 space-y-2.5 shadow-sm">
-                <div className="flex items-center justify-between border-b border-border/30 pb-2">
-                    <div className="flex items-center gap-2">
-                        <Target className="w-4 h-4 text-orange-600" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-foreground/60">Geometry Types</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1.5">
-                            <Target className="w-3.5 h-3.5 text-orange-500/70" />
-                            <span className="text-xs font-bold font-mono">{pointClosures}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <Navigation className="w-3.5 h-3.5 text-primary/70" />
-                            <span className="text-xs font-bold font-mono">{lineStringClosures.length}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Navigation className="w-4 h-4 text-primary" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-foreground/60">Direction Info</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1.5">
-                            <span className="text-sm text-muted-foreground/60 opacity-70">↔</span>
-                            <span className="text-xs font-bold font-mono">{bidirectionalClosures}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="text-sm text-muted-foreground/60 opacity-70">→</span>
-                            <span className="text-xs font-bold font-mono">{unidirectionalClosures}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-
     // --- MOBILE: Peekable Bottom Sheet ---
     if (isMobile) {
         return (
@@ -494,15 +430,10 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                 isOpen={isOpen}
                 onClose={onClose}
                 header={renderHeader()}
-                footer={renderFooter()}
                 peekHeight="h-[310px]"
                 midHeight="h-[40vh]"
                 fullHeight="h-[80vh]"
             >
-                <div className="px-4 py-2 flex items-center justify-between border-t border-slate-50 mt-2">
-                    <span className="text-xs font-black uppercase tracking-widest text-slate-400">Closure Details</span>
-                    <div className="h-[1px] flex-1 bg-slate-50 ml-4"></div>
-                </div>
                 {renderClosuresList()}
             </MobileResponsiveStack>
         );
@@ -518,7 +449,6 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
             {renderHeader()}
             <Separator className="opacity-50" />
             {renderClosuresList()}
-            {renderFooter()}
         </div>
     );
 };
