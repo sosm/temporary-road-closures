@@ -1,5 +1,5 @@
 // components/Forms/EditClosureForm.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Calendar, Clock, User, TriangleAlert, X, Info, Zap, ChevronLeft, ChevronRight, Shield, Navigation, Route, Edit3 } from 'lucide-react';
 import { useClosures } from '@/context/ClosuresContext';
@@ -69,6 +69,7 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
     const { editLoading } = state;
     const isMobile = useIsMobile();
     const [currentStep, setCurrentStep] = useState(1);
+    const formContentRef = useRef<HTMLDivElement>(null);
     const totalSteps = 3;
 
     // Convert timestamps to datetime-local format
@@ -82,9 +83,11 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
         formState: { errors },
         reset,
         watch,
+	getFieldState,
         setValue,
         trigger,
     } = useForm<FormData>({
+	mode: 'onBlur',
         defaultValues: {
             description: closure.description,
             closure_type: closure.closure_type,
@@ -122,8 +125,19 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
         }
     }, [closure, isOpen, reset]);
 
+    const focusFirstInvalidField = (fields: (keyof FormData)[]) => {
+        const firstInvalid = fields.find((field) => getFieldState(field).invalid);
+        const target = firstInvalid && formContentRef.current
+            ?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`);
+
+        if (!target) return;
+
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
     const nextStep = async () => {
-        const fieldsToValidate = currentStep === 1
+	const fieldsToValidate: (keyof FormData)[] = currentStep === 1
             ? ['description', 'closure_type', 'confidence_level', 'status']
             : currentStep === 2
                 ? ['start_time', 'end_time', 'source']
@@ -132,6 +146,8 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
         const isValid = await trigger(fieldsToValidate as any);
         if (isValid && currentStep < totalSteps) {
             setCurrentStep(currentStep + 1);
+        } else if (!isValid) {
+            focusFirstInvalidField(fieldsToValidate);
         }
     };
 
@@ -674,7 +690,7 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
                     <SheetDescription className="sr-only">Edit closure form</SheetDescription>
                     {renderProgressSteps()}
                     <form onSubmit={handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                        <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain px-1">
+		        <div ref={formContentRef} className="flex-1 overflow-y-auto min-h-0 overscroll-contain px-1">
                             <div className="p-4 pb-6">
                                 {renderStepContent()}
                             </div>
@@ -732,7 +748,7 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
                         {renderFormHeader()}
                         {renderProgressSteps()}
                         <form onSubmit={handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
-                            <div className="flex-1 overflow-y-auto min-h-0">
+			    <div ref={formContentRef} className="flex-1 overflow-y-auto min-h-0">
                                 <div className="p-4 pb-6">
                                     {renderStepContent()}
                                 </div>

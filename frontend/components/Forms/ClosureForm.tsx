@@ -1,5 +1,5 @@
 // components/Forms/ClosureForm.tsx - Updated with Point/LineString selection
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Calendar, Clock, MapPin, User, TriangleAlert, X, Info, Zap, ChevronLeft, ChevronRight, Shield, Navigation, Route, Edit, Target } from 'lucide-react';
 import { useClosures } from '@/context/ClosuresContext';
@@ -121,6 +121,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
     const { loading } = state;
     const isMobile = useIsMobile();
     const [currentStep, setCurrentStep] = useState(1);
+    const formContentRef = useRef<HTMLDivElement>(null);
     const [editPoints, setEditPoints] = useState<L.LatLng[]>([]);
     const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
     const totalSteps = 3;
@@ -152,8 +153,10 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
         reset,
         watch,
         setValue,
+	getFieldState,
         trigger,
     } = useForm<FormData>({
+	more: 'onBlur',
         defaultValues: {
             geometry_type: 'LineString',
             start_time: new Date().toISOString().slice(0, 16),
@@ -257,8 +260,19 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
         }
     }, [watchedGeometryType, isEditMode]);
 
+    const focusFirstInvalidField = (fields: (keyof FormData)[]) => {
+        const firstInvalid = fields.find((field) => getFieldState(field).invalid);
+        const target = firstInvalid && formContentRef.current
+            ?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`);
+
+        if (!target) return;
+
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
     const nextStep = async () => {
-        const fieldsToValidate = currentStep === 1
+	const fieldsToValidate: (keyof FormData)[] = currentStep === 1
             ? ['description', 'closure_type', 'confidence_level', 'geometry_type']
             : currentStep === 2
                 ? ['start_time', 'end_time', 'source']
@@ -267,6 +281,8 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
         const isValid = await trigger(fieldsToValidate as any);
         if (isValid && currentStep < totalSteps) {
             setCurrentStep(currentStep + 1);
+        } else if (!isValid) {
+            focusFirstInvalidField(fieldsToValidate);
         }
     };
 
@@ -1194,7 +1210,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                     <SheetDescription className="sr-only">Closure form</SheetDescription>
                     {renderProgressSteps()}
                     <form onSubmit={handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                        <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain px-1">
+		        <div ref={formContentRef} className="flex-1 overflow-y-auto min-h-0 overscroll-contain px-1">
                             <div className="p-4 pb-6">
                                 {renderStepContent()}
                             </div>
@@ -1252,7 +1268,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                         {renderFormHeader()}
                         {renderProgressSteps()}
                         <form onSubmit={handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
-                            <div className="flex-1 overflow-y-auto min-h-0">
+			    <div ref={formContentRef} className="flex-1 overflow-y-auto min-h-0">
                                 <div className="p-4 pb-6">
                                     {renderStepContent()}
                                 </div>
