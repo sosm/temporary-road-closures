@@ -87,7 +87,7 @@ async def create_closure(
 async def query_closures(
     bbox: Optional[str] = Query(
         None,
-        description="Bounding box filter: 'min_lon,min_lat,max_lon,max_lat'. Maximum area: 25 sq degrees (e.g., 5° × 5°)",
+        description="Bounding box filter: 'min_lon,min_lat,max_lon,max_lat'. Maximum area: the configured server `MAX_BBOX_AREA` setting",
         example="-87.7,41.8,-87.6,41.9",
     ),
     valid_only: bool = Query(True, description="Return only currently valid closures"),
@@ -125,7 +125,7 @@ async def query_closures(
     **Spatial Filtering:**
     - Use `bbox` parameter to get closures within a geographic area
     - Format: "min_longitude,min_latitude,max_longitude,max_latitude"
-    - Maximum bbox area: 25 square degrees (e.g., 5° × 5°, approximately 555km × 555km at equator)
+    - Maximum bbox area: the configured server `MAX_BBOX_AREA` setting
     - For larger areas, split into multiple smaller queries
 
     **Temporal Filtering:**

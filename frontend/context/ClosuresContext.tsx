@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { Closure, CreateClosureData, UpdateClosureData, BoundingBox, closuresApi, authApi } from '@/services/api';
 import { toast } from 'sonner';
+import { isBboxTooLarge } from '@/utils/bbox';
 
 // State interface
 interface ClosuresState {
@@ -320,6 +321,23 @@ export const ClosuresProvider: React.FC<ClosuresProviderProps> = ({ children }) 
     }, []);
 
     const fetchClosures = useCallback(async (bbox?: BoundingBox) => {
+	if (bbox) {
+            const maxBboxArea = await closuresApi.getMaxBboxArea();
+
+            if (maxBboxArea !== null && isBboxTooLarge(bbox, maxBboxArea)) {
+                // Expected, benign case: the map is zoomed out far enough that the
+                // requested bbox exceeds the backend's MAX_BBOX_AREA. Surface this as a
+                // calm inline message in the list panel instead of a toast, and bail out
+                // before the toast branches so repeated pans/zooms don't stack toasts.
+                dispatch({ type: 'SET_CLOSURES', payload: [] });
+                dispatch({ type: 'SET_ERROR', payload: null });
+                dispatch({ type: 'SET_LOADING', payload: false });
+                dispatch({ type: 'SET_BBOX_TOO_LARGE', payload: true });
+                console.log('📍 Bbox exceeds server limit — skipping closure-list request');
+                return;
+            }
+        }
+
         dispatch({ type: 'SET_LOADING', payload: true });
         dispatch({ type: 'SET_ERROR', payload: null });
         dispatch({ type: 'SET_BBOX_TOO_LARGE', payload: false });
@@ -332,18 +350,6 @@ export const ClosuresProvider: React.FC<ClosuresProviderProps> = ({ children }) 
         } catch (error) {
             const errorMessage = parseErrorMessage(error);
             dispatch({ type: 'SET_ERROR', payload: errorMessage });
-
-            // Expected, benign case: the map is zoomed out far enough that the
-            // requested bbox exceeds the backend's MAX_BBOX_AREA. Surface this as a
-            // calm inline message in the list panel instead of a toast, and bail out
-            // before the toast branches so repeated pans/zooms don't stack toasts.
-            const isBboxTooLarge = /invalid bounding box|exceeds maximum allowed/i.test(errorMessage);
-            if (isBboxTooLarge) {
-                dispatch({ type: 'SET_BBOX_TOO_LARGE', payload: true });
-                console.log('📍 Bbox too large — prompting user to zoom in');
-                return;
-            }
-
             dispatch({ type: 'SET_BBOX_TOO_LARGE', payload: false });
 
             const status = (error as any)?.response?.status;
