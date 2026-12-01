@@ -639,9 +639,11 @@ function calculateStatsFromClosures(closures: Closure[]): ClosureStats {
 // Auto-detect if backend is available
 let useRealApi = !USE_MOCK_API;
 let backendAvailable: boolean | null = null;
+let maxBboxArea: number | null = null;
 
 export const refreshBackendAvailability = async (): Promise<boolean> => {
     backendAvailable = null;
+    maxBboxArea = null;
     return checkBackendAvailability();
 };
 
@@ -663,6 +665,11 @@ const checkBackendAvailability = async (): Promise<boolean> => {
             signal: AbortSignal.timeout(5000)
         });
         backendAvailable = response.ok;
+	if (response.ok) {
+             const health = await response.json();
+             const configuredArea = Number(health.max_bbox_area);
+             maxBboxArea = Number.isFinite(configuredArea) && configuredArea > 0 ? configuredArea : null;
+        }
         console.log('🏥 Backend health check:', backendAvailable ? 'Available' : 'Unavailable');
     } catch (error) {
         console.log('🏥 Backend not available, using mock data for demo');
@@ -744,6 +751,14 @@ export const closuresApi = {
         }
 	await checkBackendAvailability();
         return realApi.getClosureStats();
+    },
+
+    getMaxBboxArea: async (): Promise<number | null> => {
+        if (USE_MOCK_API) {
+            return null;
+        }
+        await checkBackendAvailability();
+        return maxBboxArea;
     },
 
     // Utility functions for demo

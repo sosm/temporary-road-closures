@@ -205,6 +205,7 @@ async def health_check():
             "timestamp": time.time(),
             "service": "osm-road-closures-api",
             "version": settings.VERSION,
+            "max_bbox_area": settings.MAX_BBOX_AREA,
         }
     except Exception as e:
         logger.error(f"Health check failed: {e}")
@@ -276,6 +277,7 @@ async def detailed_health_check():
                 "openlr_enabled": settings.OPENLR_ENABLED,
                 "oauth_enabled": settings.OAUTH_ENABLED,
                 "rate_limiting": settings.RATE_LIMIT_ENABLED,
+                "max_bbox_area": settings.MAX_BBOX_AREA,
             },
             "openlr": {
                 "enabled": settings.OPENLR_ENABLED,
