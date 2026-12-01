@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 import { PersistedMapView } from "@/components/Map/PersistedMapView";
+import LocationSearch from "@/components/Map/LocationSearch";
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -949,6 +950,7 @@ const MapComponent: React.FC<MapComponentProps> = ({
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
+                <LocationSearch />
 
                 <MapEventHandler
                     onMapClick={onMapClick}

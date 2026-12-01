@@ -77,8 +77,14 @@ const nextConfig = {
     ];
   },
 
+
+
   async rewrites() {
     return [
+      {
+        source: '/api/geocode',
+        destination: `${process.env.PHOTON_API_URL || 'https://photon.komoot.io/api/'}`,
+      },
       {
         source: '/api/routing/:path*',
         destination: `${process.env.NEXT_PUBLIC_VALHALLA_URL ||

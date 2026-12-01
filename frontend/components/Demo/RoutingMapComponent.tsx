@@ -7,6 +7,7 @@ import { Info, RotateCcw } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 import { PersistedMapView } from "@/components/Map/PersistedMapView";
+import LocationSearch from "@/components/Map/LocationSearch";
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -326,6 +327,7 @@ const RoutingMapComponent: React.FC<RoutingMapComponentProps> = ({
 
       <MapContainer center={mapCenter.center} zoom={mapCenter.zoom} className="h-full w-full" zoomControl={true}>
         <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+	<LocationSearch />
         <MapEventHandler
           sourcePoint={sourcePoint}
           destinationPoint={destinationPoint}
