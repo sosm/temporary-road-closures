@@ -383,6 +383,7 @@ export const ClosuresProvider: React.FC<ClosuresProviderProps> = ({ children }) 
 
             const newClosure = await closuresApi.createClosure(data);
             dispatch({ type: 'ADD_CLOSURE', payload: newClosure });
+	    dispatch({ type: 'SET_SELECTED_CLOSURE', payload: newClosure });
 
             toast.success('Road closure reported successfully!', {
                 duration: 4000
