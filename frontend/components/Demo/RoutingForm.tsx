@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/utils/utils';
 import { TransportationMode } from '@/utils/routing-utils';
+import { labelFor, PhotonFeature } from "@/hooks/usePhotonSearch";
 
 interface RoutePoint {
     lat: number;
@@ -32,6 +33,7 @@ interface CalculatedRoute {
 interface RoutingFormProps {
     sourcePoint: RoutePoint | null;
     destinationPoint: RoutePoint | null;
+    mapCenter: { lat: number; lng: number } | null;
     transportationMode: TransportationMode;
     onSourceChange: (point: RoutePoint | null) => void;
     onDestinationChange: (point: RoutePoint | null) => void;
@@ -77,9 +79,12 @@ const transportationModes = [
     }
 ];
 
+import AddressSearchInput from "@/components/Demo/AddressSearchInput";
+
 const RoutingForm: React.FC<RoutingFormProps> = ({
     sourcePoint,
     destinationPoint,
+    mapCenter,
     transportationMode,
     onSourceChange,
     onDestinationChange,
@@ -108,20 +113,22 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
     const geocodeAddress = async (address: string): Promise<RoutePoint | null> => {
         try {
             const response = await fetch(
-                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`
+                `/api/geocode?q=${encodeURIComponent(address)}&limit=1`
             );
-            const data = await response.json();
+            if (!response.ok) return null;
 
-            if (data && data.length > 0) {
-                return {
-                    lat: parseFloat(data[0].lat),
-                    lng: parseFloat(data[0].lon),
-                    address: data[0].display_name
-                };
-            }
-            return null;
+            const data = await response.json();
+            const feature = data.features?.[0] as PhotonFeature | undefined;
+            if (!feature) return null;
+
+            const [lng, lat] = feature.geometry.coordinates;
+            return {
+                lat,
+                lng,
+                address: labelFor(feature),
+            };
         } catch (error) {
-            console.error('Geocoding error:', error);
+            console.error("Geocoding error:", error);
             return null;
         }
     };
@@ -280,13 +287,19 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                     ) : (
                         <div className="space-y-3">
                             <div className="relative">
-                                <Input
-                                    {...register('source', { required: 'Start location is required' })}
-                                    placeholder="Enter address or coordinates"
-                                    className={cn(
-                                        "h-10 bg-white shadow-sm border-gray-200 focus:ring-green-500 rounded-full px-5 text-sm",
-                                        isSelectingSource && "border-green-500 bg-green-50 ring-2 ring-green-100"
-                                    )}
+			        <AddressSearchInput
+                                    id="source"
+				    hint="Starting address or place"
+                                    value={watch("source") ?? ""}
+				    mapCenter={mapCenter}
+                                    onChange={(value) => setValue("source", value)}
+                                    onSelect={(feature) => {
+                                       const [lng, lat] = feature.geometry.coordinates;
+                                       const address = labelFor(feature);
+
+                                       setValue("source", address);
+                                       onSourceChange({ lat, lng, address });
+                                    }}
                                 />
                             </div>
                             <div className="flex justify-between items-center">
@@ -346,13 +359,19 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                     ) : (
                         <div className="space-y-3">
                             <div className="relative">
-                                <Input
-                                    {...register('destination', { required: 'Destination is required' })}
-                                    placeholder="Enter address or coordinates"
-                                    className={cn(
-                                        "h-10 bg-white shadow-sm border-gray-200 focus:ring-red-500 rounded-full px-5 text-sm",
-                                        isSelectingDestination && "border-red-500 bg-red-50 ring-2 ring-red-100"
-                                    )}
+			        <AddressSearchInput
+                                   id="destination"
+				   hint="Destination address or place"
+                                   value={watch("destination") ?? ""}
+				   mapCenter={mapCenter}
+                                   onChange={(value) => setValue("destination", value)}
+                                   onSelect={(feature) => {
+                                      const [lng, lat] = feature.geometry.coordinates;
+                                      const address = labelFor(feature);
+
+                                      setValue("destination", address);
+                                      onDestinationChange({ lat, lng, address });
+                                   }}
                                 />
                             </div>
                             <div className="flex justify-between items-center">

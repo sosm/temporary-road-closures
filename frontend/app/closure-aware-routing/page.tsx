@@ -62,6 +62,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [isSelectingSource, setIsSelectingSource] = useState(false);
     const [isSelectingDestination, setIsSelectingDestination] = useState(false);
+    const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
     const isMobile = useIsMobile();
 
     const { status: locationStatus } = useLocationStatus();
@@ -476,6 +477,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                 <RoutingForm
                     sourcePoint={sourcePoint}
                     destinationPoint={destinationPoint}
+		    mapCenter={mapCenter}
                     transportationMode={transportationMode}
                     onSourceChange={setSourcePoint}
                     onDestinationChange={setDestinationPoint}
@@ -593,6 +595,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                     <RoutingMapComponent
                         sourcePoint={sourcePoint}
                         destinationPoint={destinationPoint}
+			onMapCenterChange={setMapCenter}
                         transportationMode={transportationMode}
                         route={route}
                         directRoute={directRoute}
