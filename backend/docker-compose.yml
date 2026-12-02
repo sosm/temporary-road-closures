@@ -84,6 +84,7 @@ services:
         volumes:
             - ./valhalla_data:/custom_files
         environment:
+            - server_threads=20
             - serve_tiles=True
             - build_admins=True
             - build_time_zones=True
