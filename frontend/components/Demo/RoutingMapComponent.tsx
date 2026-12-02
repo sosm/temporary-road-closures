@@ -48,6 +48,7 @@ interface RoutingMapComponentProps {
   closures: Closure[];
   onSourceSelect: (point: RoutePoint) => void;
   onDestinationSelect: (point: RoutePoint) => void;
+  onMapCenterChange: (center: { lat: number; lng: number }) => void;
 }
 
 
@@ -83,6 +84,27 @@ const MapViewController: React.FC<{
     }, 500);
     return () => clearTimeout(timer);
   }, [map]);
+
+  return null;
+};
+
+// report the current map center
+const MapCenterReporter: React.FC<{
+  onChange: (center: { lat: number; lng: number }) => void;
+}> = ({ onChange }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    const center = map.getCenter();
+    onChange({ lat: center.lat, lng: center.lng });
+  }, [map, onChange]);
+
+  useMapEvents({
+    moveend: () => {
+      const center = map.getCenter();
+      onChange({ lat: center.lat, lng: center.lng });
+    },
+  });
 
   return null;
 };
@@ -265,7 +287,8 @@ const RoutingMapComponent: React.FC<RoutingMapComponentProps> = ({
   directRoute,
   closures,
   onSourceSelect,
-  onDestinationSelect
+  onDestinationSelect,
+  onMapCenterChange,
 }) => {
   const mapCenter = useChicagoMapCenter(true);
   const { setStatus } = useLocationStatus();
@@ -327,6 +350,7 @@ const RoutingMapComponent: React.FC<RoutingMapComponentProps> = ({
 
       <MapContainer center={mapCenter.center} zoom={mapCenter.zoom} className="h-full w-full" zoomControl={true}>
         <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+	<MapCenterReporter onChange={onMapCenterChange} />
 	<LocationSearch />
         <MapEventHandler
           sourcePoint={sourcePoint}
