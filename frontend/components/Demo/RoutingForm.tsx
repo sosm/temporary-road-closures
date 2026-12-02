@@ -473,21 +473,18 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                 <div className="space-y-4">
                     <Separator className="my-6" />
                     
-                    <Card className="border-none bg-slate-900 text-white overflow-hidden shadow-2xl relative">
+	            <Card className="border-none bg-green-600 text-white overflow-hidden shadow-2xl relative">
                         <div className="absolute top-0 right-0 p-4 opacity-10">
                              <Zap className="w-24 h-24" />
                         </div>
                         <CardHeader className="pb-3 flex-row items-center space-y-0 gap-4 relative z-10">
                             <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-                                <Route className="w-6 h-6 text-blue-400" />
+                                <Route className="w-6 h-6 text-white" />
                             </div>
                             <div>
                                 <CardTitle className="text-lg font-black tracking-tight text-white uppercase">
                                     Optimized Route
                                 </CardTitle>
-                                <CardDescription className="text-[10px] text-blue-300 font-bold uppercase tracking-widest">
-                                    Valhalla Pathing Ready
-                                </CardDescription>
                             </div>
                         </CardHeader>
                         <CardContent className="grid grid-cols-2 gap-4 relative z-10">
@@ -504,10 +501,7 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                                 </div>
                             </div>
                             <div className="col-span-2 pt-3 flex items-center gap-3">
-                                <div className="w-6 h-6 rounded-full bg-orange-500/20 flex items-center justify-center">
-                                    <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />
-                                </div>
-                                <span className="text-[11px] font-black text-blue-100 uppercase tracking-wide">
+				<span className="text-[11px] font-black text-green-50 uppercase tracking-wide">
                                     Navigated around {route.avoidedClosures} closure{route.avoidedClosures !== 1 ? 's' : ''}
                                 </span>
                             </div>
