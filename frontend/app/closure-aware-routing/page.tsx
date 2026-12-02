@@ -427,20 +427,6 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         </AlertDescription>
                     </Alert>
                 )}
-
-                {hasRoute && routeInfo && (
-                    <Alert className="bg-green-600 text-white border-none shadow-2xl py-3 px-5 flex items-center gap-4 animate-in fade-in slide-in-from-top-4">
-                        <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                            <Route className="w-4 h-4" />
-                        </div>
-                        <div>
-                            <div className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80 leading-none mb-1">Route Optimized</div>
-                            <AlertDescription className="text-sm font-black leading-none text-white">
-                                {routeInfo.distance.toFixed(2)}km ({Math.round(routeInfo.duration)} min)
-                            </AlertDescription>
-                        </div>
-                    </Alert>
-                )}
             </div>
         );
     };
