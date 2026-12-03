@@ -9,6 +9,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.vectorgrid';
 import { useClosures } from '@/context/ClosuresContext';
 import { Closure, BoundingBox, getDirectionArrowFromCoords, closuresApi, API_BASE_URL } from '@/services/api';
+import { formatTransportMode } from '@/utils/routing-utils';
 import { valhallaAPI } from '@/services/valhallaApi';
 import { toast } from 'sonner';
 
@@ -730,6 +731,7 @@ function createClosurePopup(closure: Closure): string {
             <h3 class="font-semibold text-gray-900 mb-2">${closure.description}</h3>
             <div class="space-y-1 text-sm">
                 <div><strong>Type:</strong> ${closure.closure_type.replace('_', ' ')}</div>
+		<div><strong>Transport mode:</strong> ${formatTransportMode(closure.transport_mode)}</div>
                 <div><strong>Status:</strong> <span class="capitalize ${closure.status === 'active' ? 'text-red-600' :
             closure.status === 'expired' ? 'text-gray-600' : 'text-blue-600'
         }">${closure.status}</span></div>
