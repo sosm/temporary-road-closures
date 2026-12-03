@@ -33,7 +33,7 @@ xmltodict = "^0.13.0"
 pyproj = "^3.6.1"
 
 [tool.poetry.group.dev.dependencies]
-pytest = "^7.4.3"
+pytest = ">=7.4.3,<10.0.0"
 pytest-asyncio = "^0.21.1"
 httpx = "^0.25.2"
 black = "^26.10.1"
