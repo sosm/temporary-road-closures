@@ -508,6 +508,23 @@ const realApi = {
         }
     },
 
+    // Get closures submitted by a specific user
+    getUserClosures: async (
+        userId: number,
+        page: number = 1,
+        size: number = 50
+    ): Promise<PaginatedResponse<Closure>> => {
+        try {
+            const response = await api.get(`/api/v1/closures/user/${userId}`, {
+                params: { page, size, valid_only: false }
+            });
+            return response.data;
+        } catch (error) {
+            console.error(`❌ Error fetching closures for user ${userId}:`, error);
+            throw error;
+        }
+    },
+
     createClosure: async (data: CreateClosureData): Promise<Closure> => {
         try {
             console.log('📤 Creating closure with data:', JSON.stringify(data, null, 2));
@@ -700,6 +717,30 @@ export const closuresApi = {
         }
 	await checkBackendAvailability();
         return realApi.getClosure(id);
+    },
+
+    getUserClosures: async (
+        userId: number,
+        page: number = 1,
+        size: number = 50
+    ): Promise<PaginatedResponse<Closure>> => {
+        if (USE_MOCK_API) {
+            const closures = (await closuresApi.getClosures())
+                .filter(closure => closure.submitter_id === userId);
+            const start = (page - 1) * size;
+            const items = closures.slice(start, start + size);
+
+            return {
+                items,
+                total: closures.length,
+                page,
+                size,
+                pages: Math.ceil(closures.length / size)
+            };
+        }
+
+        await checkBackendAvailability();
+        return realApi.getUserClosures(userId, page, size);
     },
 
     createClosure: async (data: CreateClosureData): Promise<Closure> => {
