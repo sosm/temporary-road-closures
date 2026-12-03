@@ -2,6 +2,7 @@
 import React from 'react';
 import { Calendar, Clock, MapPin, User, AlertCircle, Zap, Building2, Navigation, Edit3, Trash2, Target, Route as RouteIcon, TriangleAlert, Search } from 'lucide-react';
 import { format, isAfter, isBefore, formatDistanceToNow } from 'date-fns';
+import { formatClosureTime } from '@/utils/closure-time';
 import { useClosures } from '@/context/ClosuresContext';
 import { Closure } from '@/services/api';
 import { Button } from '@/components/ui/button';
@@ -362,8 +363,8 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                                 <div className="flex items-center space-x-1">
                                                     <Calendar className="w-3 h-3" />
                                                     <span>
-                                                        {format(new Date(closure.start_time), 'MMM dd, HH:mm')} -
-                                                        {format(new Date(closure.end_time), 'MMM dd, HH:mm')}
+                                                        {formatClosureTime(closure.start_time)} -
+                                                        {formatClosureTime(closure.end_time)}
                                                     </span>
                                                 </div>
 
