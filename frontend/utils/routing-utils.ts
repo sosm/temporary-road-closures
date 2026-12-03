@@ -3,7 +3,7 @@ import { type Closure } from "@/services/api";
 export type TransportationMode = "auto" | "bicycle" | "pedestrian";
 
 type ClosureType = Closure["closure_type"];
-type TransportMode = Closure["transport_mode"];
+export type TransportMode = Closure["transport_mode"];
 
 const transportModeMap: Record<TransportMode, TransportationMode[]> = {
   all: ["auto", "bicycle", "pedestrian"],
@@ -15,6 +15,21 @@ const transportModeMap: Record<TransportMode, TransportationMode[]> = {
   bus: ["auto"],
   emergency: ["auto"],
 };
+
+export function formatTransportMode(mode: TransportMode | undefined): string {
+  const labels: Record<TransportMode, string> = {
+    all: "All modes",
+    car: "Car",
+    hgv: "Heavy goods vehicle",
+    bicycle: "Bicycle",
+    foot: "Pedestrian",
+    motorcycle: "Motorcycle",
+    bus: "Bus",
+    emergency: "Emergency vehicle",
+  };
+
+  return labels[mode ?? "all"];
+}
 
 export const closureTypeEffects: Record<ClosureType, TransportationMode[]> = {
   construction: ["auto", "bicycle"],

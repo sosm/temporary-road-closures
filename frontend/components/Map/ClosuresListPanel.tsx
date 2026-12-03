@@ -3,6 +3,7 @@ import React from 'react';
 import { Calendar, Clock, MapPin, User, AlertCircle, Zap, Building2, Navigation, Edit3, Trash2, Target, Route as RouteIcon, TriangleAlert, Search } from 'lucide-react';
 import { format, isAfter, isBefore, formatDistanceToNow } from 'date-fns';
 import { formatClosureTime } from '@/utils/closure-time';
+import { formatTransportMode } from '@/utils/routing-utils';
 import { useClosures } from '@/context/ClosuresContext';
 import { Closure } from '@/services/api';
 import { Button } from '@/components/ui/button';
@@ -371,6 +372,11 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                                 <div className="flex items-center space-x-1">
                                                     <Building2 className="w-3 h-3" />
                                                     <span>Source: {closure.source}</span>
+                                                </div>
+
+                                                <div className="flex items-center space-x-1">
+                                                    <Navigation className="w-3 h-3" />
+                                                    <span>{formatTransportMode(closure.transport_mode)}</span>
                                                 </div>
 
                                                 {closure.openlr_code && (
