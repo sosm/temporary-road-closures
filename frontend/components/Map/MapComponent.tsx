@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { PersistedMapView } from "@/components/Map/PersistedMapView";
 import LocationSearch from "@/components/Map/LocationSearch";
+import { formatClosureTime } from '@/utils/closure-time';
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -711,9 +712,6 @@ function getClosureColorFromStatus(status: string | undefined): string {
 }
 
 function createClosurePopup(closure: Closure): string {
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleString();
-    };
 
     const getDurationText = (hours: number) => {
         if (hours < 1) return `${Math.round(hours * 60)} minutes`;
@@ -740,8 +738,8 @@ function createClosurePopup(closure: Closure): string {
                 <div><strong>Confidence:</strong> ${closure.confidence_level}/10</div>
                 ${getDirectionText(closure)}
                 <div class="text-xs text-gray-500 mt-2">
-                    <div><strong>Start:</strong> ${formatDate(closure.start_time)}</div>
-                    <div><strong>End:</strong> ${formatDate(closure.end_time)}</div>
+                    <div><strong>Start:</strong> ${formatClosureTime(closure.start_time)}</div>
+                    <div><strong>End:</strong> ${formatClosureTime(closure.end_time)}</div>
                 </div>
                 <div class="mt-3 pt-2" style="border-top:1px solid #e5e7eb">
                     <button

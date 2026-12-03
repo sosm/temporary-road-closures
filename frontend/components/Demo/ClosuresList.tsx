@@ -1,7 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Clock, MapPin, Navigation, Building2, Zap, Car, Bike, User, CheckCircle, XCircle } from 'lucide-react';
-import { format } from 'date-fns';
-
+import { formatClosureTime } from '@/utils/closure-time';
 import { Closure } from '@/services/api';
 import { TransportationMode, doesClosureAffectMode, closureTypeEffects } from '@/utils/routing-utils';
 
@@ -307,8 +306,8 @@ const ClosuresList: React.FC<ClosuresListProps> = ({ closures, transportationMod
                                         <div className="flex items-center space-x-1">
                                             <Clock className="w-3 h-3" />
                                             <span>
-                                                {format(new Date(closure.start_time), 'MMM dd, HH:mm')} -
-                                                {format(new Date(closure.end_time), 'MMM dd, HH:mm')}
+                                                {formatClosureTime(closure.start_time)} -
+                                                {formatClosureTime(closure.end_time)}
                                             </span>
                                             <span className="text-gray-500">
                                                 ({formatDuration(closure.start_time, closure.end_time)})
