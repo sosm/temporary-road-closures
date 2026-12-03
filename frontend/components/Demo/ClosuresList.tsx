@@ -17,7 +17,6 @@ const transportationIcons = {
 } as const;
 
 const ClosuresList: React.FC<ClosuresListProps> = ({ closures, transportationMode }) => {
-    const [showExpired, setShowExpired] = React.useState(false);
 
     const getClosureTypeIcon = (type: string) => {
         switch (type) {
@@ -103,9 +102,7 @@ const ClosuresList: React.FC<ClosuresListProps> = ({ closures, transportationMod
     const upcomingClosures = closures.filter(c => new Date(c.start_time) > new Date());
     const expiredClosures = closures.filter(c => new Date(c.end_time) < new Date());
     const displayedClosures = [...closures]
-        .filter(closure =>
-            showExpired || new Date(closure.end_time) >= new Date()
-        )
+    	.filter(closure => new Date(closure.end_time) >= new Date())
         .sort((a, b) => {
             const relevanceDifference =
                 Number(doesClosureAffectMode(b, transportationMode)) -
@@ -203,21 +200,6 @@ const ClosuresList: React.FC<ClosuresListProps> = ({ closures, transportationMod
                 </div>
 
                 {/* Closures List */}
-		<label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-slate-600">
-                    <input
-                        type="checkbox"
-                        checked={showExpired}
-                        onChange={event => setShowExpired(event.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 accent-red-600"
-                    />
-                    <span>Show expired closures</span>
-                    {expiredClosures.length > 0 && (
-                        <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold">
-                            {expiredClosures.length}
-                        </span>
-                    )}
-                </label>
-
                 <div className="space-y-3">
 		   {displayedClosures.length === 0 ? (
                         <p className="py-4 text-center text-sm text-slate-500">
