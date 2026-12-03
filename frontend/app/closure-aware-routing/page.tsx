@@ -272,16 +272,25 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         const bbox = calculateBoundingBox(sourcePoint, destinationPoint);
                         const fallbackClosures: Closure[] = await fetchClosuresInPath(bbox);
                         const excludeLocations: [number, number][] = [];
+			let avoidedClosures = 0;
                         fallbackClosures.forEach((closure: Closure) => {
                             if (closure.status !== 'active' || !doesClosureAffectMode(closure, transportationMode) || !closure.geometry) return;
                             if (closure.geometry.type === 'Point') {
                                 const [lng, lat] = closure.geometry.coordinates as number[];
                                 excludeLocations.push([lat, lng]);
+				avoidedClosures++;
                             } else if (closure.geometry.type === 'LineString') {
-                                (closure.geometry.coordinates as number[][]).forEach(([lng, lat]) => excludeLocations.push([lat, lng]));
+                                const coordinates = closure.geometry.coordinates as number[][];
+                                coordinates.forEach(([lng, lat]) => {
+                                    excludeLocations.push([lat, lng]);
+                                });
+                                if (coordinates.length > 0) {
+                                    avoidedClosures++;
+                                }
                             }
                         });
                         const route = await calculateValhallaRoute(sourcePoint, destinationPoint, transportationMode, excludeLocations);
+			route.avoidedClosures = avoidedClosures;
                         return { route, closures: fallbackClosures };
                     }
                 })(),
