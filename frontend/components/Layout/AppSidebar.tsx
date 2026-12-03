@@ -67,6 +67,7 @@ export function AppSidebar() {
   const pathname = usePathname();
   const { state: closuresState, logout } = useClosures();
   const { isAuthenticated, user } = closuresState;
+  const { hasAddedClosure } = closuresState;
   const { state: sidebarCollapsibleState } = useSidebar();
   const isCollapsed = sidebarCollapsibleState === "collapsed";
 
@@ -160,7 +161,7 @@ export function AppSidebar() {
               </div>
             )}
 
-            {isAuthenticated && (
+            {isAuthenticated && !hasAddedClosure && (
               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                 <div className="flex items-start space-x-2">
                   <ShieldCheck className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
@@ -176,9 +177,7 @@ export function AppSidebar() {
               </div>
             )}
 
-
-
-            {pathname === '/closures' && (
+            {pathname === '/closures' && isAuthenticated && !hasAddedClosure && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                 <div className="flex items-start space-x-2">
                   <Bell className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />

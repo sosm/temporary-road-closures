@@ -1,5 +1,5 @@
 "use client"
-import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useRef, useCallback, ReactNode, useEffect } from 'react';
 import { Closure, CreateClosureData, UpdateClosureData, BoundingBox, closuresApi, authApi } from '@/services/api';
 import { toast } from 'sonner';
 import { isBboxTooLarge } from '@/utils/bbox';
@@ -11,6 +11,7 @@ interface ClosuresState {
     error: string | null;
     selectedClosure: Closure | null;
     isAuthenticated: boolean;
+    hasAddedClosure: boolean | null;
     user: any | null;
     editingClosure: Closure | null;
     editLoading: boolean;
@@ -27,6 +28,7 @@ type ClosuresAction =
     | { type: 'SET_SELECTED_CLOSURE'; payload: Closure | null }
     | { type: 'SET_ERROR'; payload: string | null }
     | { type: 'SET_AUTHENTICATED'; payload: boolean }
+    | { type: 'SET_HAS_ADDED_CLOSURE'; payload: boolean | null }
     | { type: 'SET_USER'; payload: any | null }
     | { type: 'SET_EDITING_CLOSURE'; payload: Closure | null }
     | { type: 'SET_EDIT_LOADING'; payload: boolean }
@@ -56,6 +58,7 @@ const initialState: ClosuresState = {
     error: null,
     selectedClosure: null,
     isAuthenticated: false,
+    hasAddedClosure: null,
     user: null,
     editingClosure: null,
     editLoading: false,
@@ -75,6 +78,7 @@ const closuresReducer = (state: ClosuresState, action: ClosuresAction): Closures
             return {
                 ...state,
                 closures: [action.payload, ...state.closures],
+		hasAddedClosure: true,
                 loading: false,
                 error: null
             };
@@ -116,10 +120,13 @@ const closuresReducer = (state: ClosuresState, action: ClosuresAction): Closures
             return { ...state, error: action.payload, loading: false };
 
         case 'SET_AUTHENTICATED':
-            return { ...state, isAuthenticated: action.payload };
+            return { ...state, isAuthenticated: action.payload, hasAddedClosure: action.payload ? state.hasAddedClosure : null };
+
+	case 'SET_HAS_ADDED_CLOSURE':
+            return { ...state, hasAddedClosure: action.payload };
 
         case 'SET_USER':
-            return { ...state, user: action.payload };
+            return { ...state, user: action.payload, hasAddedClosure: action.payload?.id === state.user?.id ? state.hasAddedClosure : null };
 
         case 'SET_EDITING_CLOSURE':
             return { ...state, editingClosure: action.payload };
@@ -170,6 +177,47 @@ interface ClosuresProviderProps {
 
 export const ClosuresProvider: React.FC<ClosuresProviderProps> = ({ children }) => {
     const [state, dispatch] = useReducer(closuresReducer, initialState);
+    const submissionCheck = useRef<{
+        userId: number | null;
+        generation: number;
+    }>({ userId: null, generation: 0 });
+
+    useEffect(() => {
+        const userId = state.isAuthenticated ? state.user?.id : null;
+        const check = submissionCheck.current;
+
+        if (userId == null) {
+            if (check.userId !== null) check.generation++;
+            check.userId = null;
+            dispatch({ type: 'SET_HAS_ADDED_CLOSURE', payload: null });
+            return;
+        }
+
+        // Already checked for this login; don't refetch on rerenders.
+        if (check.userId === userId) return;
+
+        check.userId = userId;
+        const generation = ++check.generation;
+        dispatch({ type: 'SET_HAS_ADDED_CLOSURE', payload: null });
+
+        void closuresApi.getUserClosures(userId, 1, 1)
+            .then(({ total }) => {
+                if (
+                    submissionCheck.current.userId === userId &&
+                    submissionCheck.current.generation === generation
+                ) {
+                    dispatch({
+                        type: 'SET_HAS_ADDED_CLOSURE',
+                        payload: total > 0
+                    });
+                }
+            })
+            .catch((error) => {
+                // Leave the status unknown; the sidebar will hide the tip unless
+                // the backend confirms that the user has no submitted closures.
+                console.error('Failed to check user closure submissions:', error);
+            });
+    }, [state.isAuthenticated, state.user?.id]);
 
     // Check authentication status on mount and listen for token expiration
     useEffect(() => {
