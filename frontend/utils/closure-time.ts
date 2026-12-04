@@ -1,7 +1,17 @@
 import { format } from 'date-fns';
 
-export const parseClosureTime = (value: string): Date =>
-    new Date(/[zZ]|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`);
+// postgres returns timestams of the form 2027-01-08 22:59:00+00 
+// for UTC timestamps(instead of +00:00) 
+// we simply mangle them to standard format here
+export const parseClosureTime = (value: string): Date => {
+  let iso = value.trim().replace(' ', 'T');
+
+  if (/([+-]\d{2})$/.test(iso)) {
+    iso = iso.replace(/([+-]\d{2})$/, '$1:00');
+  }
+
+  return new Date(iso);
+};
 
 export const formatClosureTime = (value: string): string =>
     format(parseClosureTime(value), 'MMM dd, HH:mm');
