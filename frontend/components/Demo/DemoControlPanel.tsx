@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Database, Wifi, WifiOff, RotateCcw, Info, LogIn, Shield, AlertTriangle } from 'lucide-react';
-import { closuresApi, authApi } from '@/services/api';
+import { closuresApi, authApi, refreshBackendAvailability } from '@/services/api';
 import { useClosures } from '@/context/ClosuresContext';
 import { toast } from 'sonner';
 
@@ -24,12 +24,20 @@ const DemoControlPanel: React.FC<DemoControlPanelProps> = ({ className = '' }) =
     useEffect(() => {
         if (!isMounted) return;
 
-        // Update status periodically
-        const interval = setInterval(() => {
-            setApiStatus(closuresApi.getApiStatus());
+        let active = true;
+        const interval = setInterval(async () => {
+            const status = closuresApi.getApiStatus();
+            setApiStatus(status);
+            if (!status.forceMock && status.backendAvailable === false) {
+                await refreshBackendAvailability();
+                if (active) setApiStatus(closuresApi.getApiStatus());
+            }
         }, 5000);
 
-        return () => clearInterval(interval);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
     }, [isMounted]);
 
     useEffect(() => {
