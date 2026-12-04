@@ -8,7 +8,9 @@ Temporary Road Closures is a web application and API for reporting and distribut
 
 ## Documentation
 
-- [Project overview](docs/PROJECT_OVERVIEW.md)
+- [Project overview](docs/PROJECT_OVERVIEW.md) — purpose, components, and example uses.
+- [Architecture and technology](docs/ARCHITECTURE.md) — system shape and main technologies.
+- [Project history and community](docs/PROJECT_HISTORY.md) — GSoC context, community links, and acknowledgments.
 - [Deployment](docs/DEPLOYMENT.md)
 - [Contributing code and documentation](docs/CONTRIBUTING.md)
 - [Closure-aware routing API](docs/CLOSURE_AWARE_ROUTING.md)
@@ -29,7 +31,7 @@ The backend and frontend have separate setup instructions:
 
 - `backend/` — FastAPI API and database integration
 - `frontend/` — Next.js web application
-- `docs/` — project, deployment, integration, and setup documentation
+- `docs/` — project, architecture, deployment, integration, and setup documentation
 
 ## Contributing
 

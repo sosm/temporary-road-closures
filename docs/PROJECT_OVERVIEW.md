@@ -1,6 +1,6 @@
 # Project overview
 
-Temporary Road Closures provides a web application and API for recording and distributing information about temporary road closures. The project is intended for community members who report closures and for applications that use closure data, including OpenStreetMap-based navigation tools.
+Temporary Road Closures is a web application and API for reporting and distributing information about temporary road closures. It is part of the OpenStreetMap ecosystem and is intended to help community members share closure information and help navigation applications account for closures.
 
 ## What the project provides
 
@@ -14,12 +14,23 @@ See the [live application](https://closures.osm.ch/), its [user documentation](h
 
 ## Components
 
-- [`frontend/`](../frontend/README.md) contains the Next.js web application.
+- [`frontend/`](../frontend/README.md) contains the Next.js web application, including closure reporting, mapping, and routing interfaces.
 - [`backend/`](../backend/README.md) contains the FastAPI service and its database integration.
 - [`docs/CLOSURE_AWARE_ROUTING.md`](CLOSURE_AWARE_ROUTING.md) describes the closure-aware routing API.
 
-## Architecture
+For technical details, see [architecture and technology](ARCHITECTURE.md). For setup, use the [backend](../backend/README.md) and [frontend](../frontend/README.md) guides; for production deployment, see the [deployment guide](DEPLOYMENT.md).
 
-The frontend communicates with the backend API. The backend stores closure data in PostgreSQL with PostGIS and provides spatial queries and integrations used by clients. Routing requests use Valhalla and closure data to calculate routes that account for relevant closures.
+## Who it is for
 
-For component-level setup and implementation details, use the backend and frontend READMEs linked above. For deployment, see the [deployment guide](DEPLOYMENT.md).
+- **Community members** can report temporary closures and help other road users.
+- **Navigation applications and integrators** can query closure data and use location references such as OpenLR.
+- **Contributors and operators** can develop, deploy, and maintain the application using the component guides and deployment documentation.
+
+## Example uses
+
+- A commuter checks a route that accounts for an active construction closure.
+- A local resident reports an unexpected road closure for other users.
+- A public agency or other data provider shares planned closure information through the API.
+- A navigation application consumes closure data and location references for its own map data.
+
+For details on current behavior and limitations, consult the linked component and API documentation rather than treating these examples as guarantees of service coverage or availability.
