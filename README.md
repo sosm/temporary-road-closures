@@ -3,7 +3,7 @@
 Temporary Road Closures is a web application and API for reporting and distributing information about temporary road closures. The project is part of the OpenStreetMap ecosystem.
 
 - **Web application:** [closures.osm.ch](https://closures.osm.ch/)
-- **API documentation:** [Interactive API reference](https://closures.osm.ch/api/v1/docs)
+- **API documentation:** [Interactive API reference](https://api.closures.osm.ch/api/v1/docs)
 - **Source code:** [sosm/temporary-road-closures](https://github.com/sosm/temporary-road-closures)
 
 ## Documentation
@@ -12,12 +12,14 @@ Temporary Road Closures is a web application and API for reporting and distribut
 - [Architecture and technology](docs/ARCHITECTURE.md) — system shape and main technologies.
 - [Repository layout](docs/REPOSITORY_LAYOUT.md) — directory map and component links.
 - [Getting started locally](docs/GETTING_STARTED.md) — quick local setup and service URLs.
+- [Importing data](docs/IMPORT_DATA_FORMAT.md)
 - [Project history and community](docs/PROJECT_HISTORY.md) — GSoC context, community links, and acknowledgments.
 - [Deployment](docs/DEPLOYMENT.md)
 - [Contributing code and documentation](docs/CONTRIBUTING.md)
 - [Closure-aware routing API](docs/CLOSURE_AWARE_ROUTING.md)
 - [OpenStreetMap OAuth setup](docs/OSM_OAUTH_SETUP.md)
 - [SSL certificate setup](docs/SSL_CERTIFICATE_SETUP.md)
+- [GSoC 2025 low prio features](docs/GSOC_2025_FEATURES_CHANGELOG.md)
 - [GSoC 2026 final report](docs/GSOC_2026_FINAL_REPORT.md)
 
 The application also provides [user documentation](https://closures.osm.ch/docs). For component-specific development instructions, see the [backend README](backend/README.md) and [frontend README](frontend/README.md).
