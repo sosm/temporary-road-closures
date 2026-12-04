@@ -657,14 +657,17 @@ function calculateStatsFromClosures(closures: Closure[]): ClosureStats {
 let useRealApi = !USE_MOCK_API;
 let backendAvailable: boolean | null = null;
 let maxBboxArea: number | null = null;
+let pendingHealthCheck: Promise<boolean> | null = null;
 
 export const refreshBackendAvailability = async (): Promise<boolean> => {
+    if (pendingHealthCheck) return pendingHealthCheck;
     backendAvailable = null;
     maxBboxArea = null;
     return checkBackendAvailability();
 };
 
 const checkBackendAvailability = async (): Promise<boolean> => {
+    if (pendingHealthCheck) return pendingHealthCheck;
     if (backendAvailable !== null) {
         return backendAvailable;
     }
@@ -675,6 +678,13 @@ const checkBackendAvailability = async (): Promise<boolean> => {
         return false;
     }
 
+    pendingHealthCheck = fetchBackendAvailability().finally(() => {
+        pendingHealthCheck = null;
+    });
+    return pendingHealthCheck;
+};
+
+const fetchBackendAvailability = async (): Promise<boolean> => {
     try {
         const response = await fetch(`${API_BASE_URL}/health`, {
             method: 'GET',
