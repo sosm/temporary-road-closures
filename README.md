@@ -10,6 +10,8 @@ Temporary Road Closures is a web application and API for reporting and distribut
 
 - [Project overview](docs/PROJECT_OVERVIEW.md) — purpose, components, and example uses.
 - [Architecture and technology](docs/ARCHITECTURE.md) — system shape and main technologies.
+- [Repository layout](docs/REPOSITORY_LAYOUT.md) — directory map and component links.
+- [Getting started locally](docs/GETTING_STARTED.md) — quick local setup and service URLs.
 - [Project history and community](docs/PROJECT_HISTORY.md) — GSoC context, community links, and acknowledgments.
 - [Deployment](docs/DEPLOYMENT.md)
 - [Contributing code and documentation](docs/CONTRIBUTING.md)
@@ -26,12 +28,15 @@ The backend and frontend have separate setup instructions:
 
 - [Backend setup](backend/README.md)
 - [Frontend setup](frontend/README.md)
+- [Quick local setup](docs/GETTING_STARTED.md)
 
 ## Repository layout
 
 - `backend/` — FastAPI API and database integration
 - `frontend/` — Next.js web application
 - `docs/` — project, architecture, deployment, integration, and setup documentation
+
+For the fuller directory map, see [Repository layout](docs/REPOSITORY_LAYOUT.md).
 
 ## Contributing
 
