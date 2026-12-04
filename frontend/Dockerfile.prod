@@ -15,6 +15,7 @@ WORKDIR /app
 # Copy node_modules from deps stage (includes devDependencies)
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+COPY --from=docs . /docs/
 
 # Build arguments
 ARG NEXT_PUBLIC_API_URL
