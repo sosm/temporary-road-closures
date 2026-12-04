@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+import { createMDX } from "fumadocs-mdx/next";
+import path from "node:path";
+
 const nextConfig = {
   reactStrictMode: true,
 
@@ -23,7 +26,7 @@ const nextConfig = {
   },
 
   turbopack: {
-
+    root: path.resolve(process.cwd(), ".."),
   },
 
   webpack: (config, { isServer }) => {
@@ -113,7 +116,7 @@ const nextConfig = {
   poweredByHeader: false,
   generateEtags: true,
 
-  pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
+  pageExtensions: ['tsx', 'ts', 'jsx', 'js', 'mdx'],
 
   trailingSlash: false,
 
@@ -128,4 +131,4 @@ const nextConfig = {
 
 };
 
-module.exports = nextConfig;
+export default createMDX()(nextConfig);

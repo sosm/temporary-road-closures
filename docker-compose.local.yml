@@ -106,6 +106,8 @@ services:
         build:
             context: ./frontend
             dockerfile: Dockerfile.prod
+            additional_contexts:
+                docs: ./docs
             args:
                 # Point to localhost API for local testing
                 NEXT_PUBLIC_API_URL: http://localhost:8000
