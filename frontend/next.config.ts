@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+import { createMDX } from "fumadocs-mdx/next";
 const nextConfig = {
   reactStrictMode: true,
 
@@ -113,7 +114,7 @@ const nextConfig = {
   poweredByHeader: false,
   generateEtags: true,
 
-  pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
+  pageExtensions: ['tsx', 'ts', 'jsx', 'js', 'mdx'],
 
   trailingSlash: false,
 
@@ -128,4 +129,4 @@ const nextConfig = {
 
 };
 
-module.exports = nextConfig;
+export default createMDX()(nextConfig);

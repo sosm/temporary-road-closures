@@ -511,3 +511,68 @@ body {
     @apply font-sans;
   }
 }
+
+/* Typography for the MDX-rendered privacy policy only. */
+.privacy-content {
+  color: #374151;
+  line-height: 1.75;
+}
+
+.privacy-content h1 {
+  margin: 0 0 2rem;
+  color: #030712;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 2.5rem;
+}
+
+.privacy-content h2 {
+  margin: 2.5rem 0 0.75rem;
+  color: #030712;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2rem;
+}
+
+.privacy-content h3 {
+  margin: 1.25rem 0 0.5rem;
+  color: #111827;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.privacy-content p {
+  margin: 1rem 0;
+}
+
+.privacy-content ul,
+.privacy-content ol {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.privacy-content ul {
+  list-style-type: disc;
+}
+
+.privacy-content ol {
+  list-style-type: decimal;
+}
+
+.privacy-content li {
+  margin: 0.25rem 0;
+  padding-left: 0.125rem;
+}
+
+.privacy-content a {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.privacy-content strong {
+  color: #111827;
+  font-weight: 600;
+}
