@@ -349,7 +349,11 @@ const RoutingMapComponent: React.FC<RoutingMapComponentProps> = ({
       )}
 
       <MapContainer center={mapCenter.center} zoom={mapCenter.zoom} className="h-full w-full" zoomControl={true}>
-        <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer 
+	  attribution='&copy; OpenStreetMap contributors' 
+	  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" i
+	  maxZoom={19}
+	/>
 	<MapCenterReporter onChange={onMapCenterChange} />
 	<LocationSearch />
         <MapEventHandler
