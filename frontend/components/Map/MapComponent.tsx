@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 import { PersistedMapView } from "@/components/Map/PersistedMapView";
+import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
 import { formatClosureTime } from '@/utils/closure-time';
 
@@ -951,6 +952,7 @@ const MapComponent: React.FC<MapComponentProps> = ({
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     maxZoom={19}
                 />
+                <MapSizeInvalidator />
                 <LocationSearch />
 
                 <MapEventHandler

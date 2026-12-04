@@ -7,6 +7,7 @@ import { Info, RotateCcw } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 import { PersistedMapView } from "@/components/Map/PersistedMapView";
+import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
 
 // Fix for default markers in react-leaflet
@@ -354,7 +355,8 @@ const RoutingMapComponent: React.FC<RoutingMapComponentProps> = ({
 	  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" i
 	  maxZoom={19}
 	/>
-	<MapCenterReporter onChange={onMapCenterChange} />
+	<MapSizeInvalidator />
+        <MapCenterReporter onChange={onMapCenterChange} />
 	<LocationSearch />
         <MapEventHandler
           sourcePoint={sourcePoint}

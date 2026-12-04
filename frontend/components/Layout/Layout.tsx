@@ -45,7 +45,7 @@ const Layout: React.FC<LayoutProps> = ({
     };
 
     return (
-        <div className="h-screen flex flex-col bg-gray-50">
+         <div className="h-dvh flex flex-col bg-gray-50">
             {/* Header - Hidden on mobile, using MobileNav instead */}
             <div className="hidden md:block">
                 <Header
