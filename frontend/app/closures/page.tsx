@@ -40,7 +40,7 @@ const MapComponent = dynamic(() => import('@/components/Map/MapComponent'), { ss
 
 // Loading component
 const LoadingSpinner = () => (
-  <div className="h-screen w-full bg-background flex items-center justify-center">
+  <div className="h-dvh w-full bg-background flex items-center justify-center">
     <div className="text-center space-y-6">
       <div className="relative flex items-center justify-center">
         <Skeleton className="h-24 w-24 rounded-full" />
@@ -446,7 +446,7 @@ function ClosuresPageContent() {
   };
 
   return (
-    <div className="h-screen">
+    <div className="h-dvh">
       <Layout
         onToggleForm={handleToggleForm}
         isFormOpen={isFormOpen}
