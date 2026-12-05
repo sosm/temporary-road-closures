@@ -440,8 +440,9 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                 onClose={onClose}
                 header={renderHeader()}
                 peekHeight="h-[310px]"
-                midHeight="h-[40vh]"
-                fullHeight="h-[80vh]"
+		midHeight="h-[40dvh]"
+                fullHeight="h-[80dvh]"
+                className="max-h-[calc(100dvh-11rem)]"
             >
                 {renderClosuresList()}
             </MobileResponsiveStack>
