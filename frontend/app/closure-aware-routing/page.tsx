@@ -516,7 +516,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
     );
 
     return (
-        <div className="h-[calc(100vh-80px)] md:h-screen flex flex-col bg-gray-50 overflow-hidden">
+	<div className="h-[calc(100dvh-5rem)] md:h-screen flex flex-col bg-gray-50 overflow-hidden">
             <header className="hidden md:flex h-16 items-center justify-between gap-4 border-b border-gray-200 bg-white px-6 w-full shrink-0">
                 <div className="flex items-center gap-4">
                 </div>
@@ -569,8 +569,9 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         isOpen={true}
                         header={renderRoutingHeader()}
                         peekHeight="h-[120px]"
-                        midHeight="h-[50vh]"
-                        fullHeight="h-[85vh]"
+                        midHeight="h-[50dvh]"
+                        fullHeight="h-[85dvh]"
+                        className="max-h-[calc(100dvh-11rem)]"
                         footer={
                             <div className="p-4 border-t border-gray-200 bg-gray-50">
                                 <div className="text-[10px] text-gray-500 flex items-center space-x-2">

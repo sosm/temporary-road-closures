@@ -16,6 +16,7 @@ const PUBLIC_ROUTES = ['/', '/login', '/register'];
 function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isPublic = PUBLIC_ROUTES.includes(pathname);
+  const isMapRoute = pathname === '/closures' || pathname === '/closure-aware-routing';
 
   if (isPublic) {
     // Public pages: no sidebar, just full-width content
@@ -24,10 +25,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
   // App pages: sidebar + content + mobile nav
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full relative">
+    <SidebarProvider className={isMapRoute ? 'h-dvh min-h-0 overflow-hidden md:h-auto md:min-h-svh md:overflow-visible' : undefined}>
+      <div className={`flex w-full relative ${isMapRoute ? 'h-full min-h-0 md:h-auto md:min-h-screen' : 'min-h-screen'}`}>
         <ConditionalSidebar />
-        <main className="flex-1 w-full overflow-hidden relative bg-white pb-20 md:pb-0">
+        <main className={`flex-1 w-full overflow-hidden relative bg-white ${isMapRoute ? 'pb-0' : 'pb-20 md:pb-0'}`}>
           {children}
         </main>
         <MobileNav />
