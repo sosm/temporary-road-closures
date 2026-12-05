@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 
 // Import the hook (you'll need to create this file in your hooks directory)
 import { useChicagoMapCenter } from '@/hooks/useMapCenter';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useLocationStatus } from '@/context/LocationContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,7 @@ import { PersistedMapView } from "@/components/Map/PersistedMapView";
 import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
 import { formatClosureTime } from '@/utils/closure-time';
+import { focusMapOnClosure } from '@/utils/map-focus';
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -222,6 +224,7 @@ const MapEventHandler: React.FC<{
     };
 }> = ({ onMapClick, isSelecting, selectedPoints = [], onRouteCalculated, geometryType = 'LineString', mapCenter }) => {
     const map = useMap();
+    const isMobile = useIsMobile();
     const { state, fetchClosures, selectClosure } = useClosures();
     const { selectedClosure } = state;
     const wasAuthenticated = useRef(state.isAuthenticated);
@@ -630,15 +633,14 @@ const MapEventHandler: React.FC<{
                 return;
             }
 
-            if (selectedClosure.geometry.type === 'Point') {
-                const [lat, lng] = points[0];
-                map.setView([lat, lng], 16);
-            } else if (selectedClosure.geometry.type === 'LineString') {
-                const bounds = L.latLngBounds(points);
-                map.fitBounds(bounds, { padding: [20, 20] });
-            }
+            const frame = window.requestAnimationFrame(() => {
+                if (selectedClosure.geometry.type === 'Point' || selectedClosure.geometry.type === 'LineString') {
+                    focusMapOnClosure(map, points, selectedClosure.geometry.type, isMobile);
+                }
+            });
+            return () => window.cancelAnimationFrame(frame);
         }
-    }, [selectedClosure, map]);
+    }, [selectedClosure, map, isMobile]);
 
     return (
         <>

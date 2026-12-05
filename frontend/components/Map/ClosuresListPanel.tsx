@@ -29,6 +29,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
     const { closures, selectedClosure, loading, isAuthenticated, user, bboxTooLarge } = state;
     const isMobile = useIsMobile();
     const [showExpired, setShowExpired] = React.useState(false);
+    const [sheetVersion, setSheetVersion] = React.useState(0);
 
     const getClosureStatus = (closure: Closure): 'active' | 'upcoming' | 'expired' => {
         const now = new Date();
@@ -77,7 +78,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
     const handleClosureClick = (closure: Closure) => {
         selectClosure(closure);
         if (isMobile) {
-            onClose();
+            setSheetVersion(version => version + 1);
         }
     };
 
@@ -436,6 +437,8 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
     if (isMobile) {
         return (
             <MobileResponsiveStack
+                id="closure-list-sheet"
+                resetKey={sheetVersion}
                 isOpen={isOpen}
                 onClose={onClose}
                 header={renderHeader()}
