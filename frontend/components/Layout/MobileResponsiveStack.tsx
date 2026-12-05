@@ -5,6 +5,8 @@ import { cn } from '@/utils/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface MobileResponsiveStackProps {
+  id?: string;
+  resetKey?: number;
   isOpen: boolean;
   onClose?: () => void;
   header: ReactNode;
@@ -18,6 +20,8 @@ interface MobileResponsiveStackProps {
 }
 
 export function MobileResponsiveStack({
+  id,
+  resetKey,
   isOpen,
   onClose,
   header,
@@ -31,7 +35,13 @@ export function MobileResponsiveStack({
 }: MobileResponsiveStackProps) {
   const isMobile = useIsMobile();
   const [mobileStage, setMobileStage] = useState(1); // 0: Mini, 1: Peek, 2: Mid, 3: Full
+  const [previousResetKey, setPreviousResetKey] = useState(resetKey);
   const touchY = useRef<number | null>(null);
+
+  if (previousResetKey !== resetKey) {
+    setPreviousResetKey(resetKey);
+    setMobileStage(1);
+  }
 
   if (!isMobile || !isOpen) return null;
 
@@ -75,6 +85,8 @@ export function MobileResponsiveStack({
 
   return (
     <div 
+      key={resetKey}
+      id={id}
       className={cn(
         "fixed left-0 right-0 z-[900] bg-white shadow-[0_-12px_40px_rgba(0,0,0,0.15)] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] rounded-t-[32px] overflow-hidden flex flex-col bottom-16 overscroll-none",
         getSheetHeight(),

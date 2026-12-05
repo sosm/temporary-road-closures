@@ -43,7 +43,7 @@ export function MobileNav() {
   const { isAuthenticated, user } = state;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[1100] md:hidden bg-white border-t border-gray-100 shadow-none pt-2 pb-5">
+    <div id="mobile-navigation" className="fixed bottom-0 left-0 right-0 z-[1100] md:hidden bg-white border-t border-gray-100 shadow-none pt-2 pb-5">
       <nav className="w-full flex items-center justify-around">
         {mobileNavItems.map((item) => {
           const isActive = pathname === item.url || (item.url !== '/' && pathname?.startsWith(item.url));
