@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 import { createMDX } from "fumadocs-mdx/next";
+import path from "node:path";
+
 const nextConfig = {
   reactStrictMode: true,
 
@@ -24,7 +26,7 @@ const nextConfig = {
   },
 
   turbopack: {
-
+    root: path.resolve(process.cwd(), ".."),
   },
 
   webpack: (config, { isServer }) => {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { source } from "@/lib/source";
+import BackToApplication from "@/components/Layout/BackToApplication";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | OSM Road Closures",
@@ -16,6 +17,9 @@ export default function PrivacyPolicyPage() {
     <main className="mx-auto min-h-screen max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <article className="privacy-content text-gray-700">
         <Content />
+	<p className="mt-6">
+          <BackToApplication />
+        </p>
       </article>
     </main>
   );
