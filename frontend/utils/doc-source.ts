@@ -1,10 +1,26 @@
 import { defineDocs } from "fumadocs-mdx/macro";
 import { loader } from "fumadocs-core/source";
 
+const userGuideDocs = defineDocs({
+  dir: "../docs",
+  docs: {
+    files: ["user-guide.md"],
+  },
+});
+
 const privacyDocs = defineDocs({
   dir: "../docs",
   docs: {
     files: ["privacy-policy.md"],
+  },
+});
+
+export const userGuideSource = loader({
+  baseUrl: "/docs",
+  source: userGuideDocs.toFumadocsSource(),
+  slugs(file, next) {
+    if (file.path === "user-guide.md") return [];
+    return next();
   },
 });
 
