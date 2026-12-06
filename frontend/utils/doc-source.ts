@@ -8,6 +8,13 @@ const userGuideDocs = defineDocs({
   },
 });
 
+const dataLicenceDocs = defineDocs({
+  dir: "../docs",
+  docs: {
+    files: ["data-licence.md"],
+  },
+});
+
 const privacyDocs = defineDocs({
   dir: "../docs",
   docs: {
@@ -31,6 +38,15 @@ export const privacySource = loader({
     // Keep /privacy as the public route, although the source file has a
     // descriptive filename in the repository.
     if (file.path === "privacy-policy.md") return [];
+    return next();
+  },
+});
+
+export const dataLicenceSource = loader({
+  baseUrl: "/data-licence",
+  source: dataLicenceDocs.toFumadocsSource(),
+  slugs(file, next) {
+    if (file.path === "data-licence.md") return [];
     return next();
   },
 });
