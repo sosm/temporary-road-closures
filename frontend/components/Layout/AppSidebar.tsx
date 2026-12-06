@@ -61,6 +61,11 @@ const navItems = [
     url: '/privacy',
     icon: ShieldCheck,
   },
+  {
+    title: 'Data Licence',
+    url: '/data-licence',
+    icon: Info,
+  },
 ];
 
 export function AppSidebar() {
