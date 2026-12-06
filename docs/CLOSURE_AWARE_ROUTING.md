@@ -88,6 +88,26 @@ Example response (trimmed):
 The same closures fetched in step 1 are also returned in the response
 (`closures`), so the client can display them without a separate query.
 
+### Closure type and transport mode
+
+The routing filter considers both the closure type and the reported transport
+mode. A closure is considered relevant only when **both** include the requested
+routing mode.
+
+| Closure type | Auto | Bicycle | Pedestrian |
+| ------------ | ---- | ------- | ---------- |
+| Construction, accident, maintenance | Yes | Yes | No |
+| Event | Yes | No | No |
+| Weather, emergency, other | Yes | Yes | Yes |
+| Sidewalk repair | No | No | Yes |
+| Bike lane closure | No | Yes | No |
+| Bridge or tunnel closure | Yes | Yes | Yes |
+
+These are the current filter rules, not a guarantee of conditions on the
+ground. The reported transport mode can further restrict the affected modes.
+For example, a closure marked for bicycles is not considered for auto routing.
+See `backend/app/services/routing_filters.py` for the implementation.
+
 ### Buffer rules
 
 | Geometry type          | Treatment |
