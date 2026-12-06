@@ -2,8 +2,8 @@
 name = "osm-road-closures-api"
 version = "1.0.0"
 description = "API for managing temporary road closures in OpenStreetMap"
-authors = ["Archit Rathod <arath21@uic.edu>"]
-license = "MIT"
+authors = ["Archit Rathod <arath21@uic.edu>", "Venetis Charalampidis <ics26109@uom.edu.gri>"]
+license = "AGPL-3.0-only"
 readme = "README.md"
 
 [tool.poetry.dependencies]

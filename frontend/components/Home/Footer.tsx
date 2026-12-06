@@ -70,7 +70,7 @@ const Footer: React.FC = () => {
                         <div className="text-gray-400 text-sm text-center md:text-left">
                             <p>
                                 © 2026 OSM Road Closures Project.
-                                Open source under MIT License.
+                                Open source under the GNU AGPL v3.0.
                             </p>
                             <p className="mt-1">
                                 Built with ❤️ for the OpenStreetMap community, supported by the <a href="https://sosm.ch/">Swiss OpenStreetMap Association</a>.
