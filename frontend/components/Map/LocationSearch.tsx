@@ -32,7 +32,7 @@ export default function LocationSearch({ onSelect }: LocationSearchProps = {}) {
     return createPortal(
         <div
             ref={searchContainerRef}
-            className="absolute right-4 top-6 z-[1000] w-72 max-w-[calc(100%-2rem)] md:right-8 md:w-80"
+            className="absolute right-6 top-6 z-[1000] w-72 max-w-[calc(100%-3.5rem-36px)] md:right-8 md:w-80 md:max-w-[calc(100%-2rem)]"
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => event.stopPropagation()}
         >
