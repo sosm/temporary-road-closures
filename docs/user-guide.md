@@ -82,14 +82,16 @@ address or place, entering coordinates in `latitude, longitude` order, or
 choosing **Choose on Map** and selecting each point on the map.
 
 Select **Calculate Route** to see a closure-aware route and a direct route for
-comparison. The direct route does not account for closures; the closure-aware
+comparison. The direct route does not account for closures, the closure-aware
 route avoids closures the system identifies as affecting the selected mode.
 The map displays the direct route as a gray dashed line and the closure-aware
 route as a blue line. Review the routes and the closures listed in the sidebar
 before travelling.
 
-Closure-aware routing coverage is currently limited to Switzerland. Routing
-results are informational; follow road signs and local instructions.
+Closure-aware routing coverage for the production service is currently limited
+to Europe. Coverage depends on the routing tiles deployeds and other
+installations may differ. Routing results are informational only, follow road signs
+and local instructions.
 
 ## Need more detail?
 

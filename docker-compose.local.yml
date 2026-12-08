@@ -111,6 +111,7 @@ services:
             args:
                 # Point to localhost API for local testing
                 NEXT_PUBLIC_API_URL: http://localhost:8000
+                NEXT_PUBLIC_ROUTING_COVERAGE: ${NEXT_PUBLIC_ROUTING_COVERAGE:-}
         container_name: osm_closures_frontend_local
         environment:
             NODE_ENV: production

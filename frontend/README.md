@@ -288,8 +288,9 @@ frontend/
     - Calculates a route that avoids them (via Valhalla, server-side)
     - Returns the route along with the list of closures used
     - The frontend shows a comparison against a direct (closure-agnostic) route
-    - **Coverage: Switzerland only.** Outside coverage, the frontend falls back to
-      a direct Valhalla call, excluding closures client-side.
+    - For current geographic coverage, see the [user guide](../docs/user-guide.md#explore-a-closure-aware-route).
+      On a backend `400`/`404`, the frontend falls back to a direct Valhalla call,
+      excluding closures client-side.
 5. **Review Results**:
     - Distance and time comparison
     - Number of closures avoided
@@ -420,8 +421,15 @@ Component → Service Layer → API Client → Backend/Mock
 | --------------------------- | ------------------------- | ------------------------------------------ | -------- |
 | `NEXT_PUBLIC_API_URL`       | Backend FastAPI URL       | `http://localhost:8000`                    | Yes      |
 | `NEXT_PUBLIC_VALHALLA_URL`  | Valhalla routing service  | `https://valhalla1.openstreetmap.de/route` | No       |
+| `NEXT_PUBLIC_ROUTING_COVERAGE` | Routing coverage label | Unset (links to the user guide) | No |
 | `NEXT_PUBLIC_USE_MOCK_API`  | Force mock API usage      | `false`                                    | No       |
 | `NEXT_PUBLIC_DEBUG_ROUTING` | Enable routing debug logs | `false`                                    | No       |
+
+Set `NEXT_PUBLIC_ROUTING_COVERAGE` to match the deployed routing tiles and the
+user guide. It is embedded in the frontend at build time, so rebuild the frontend
+after changing it. The production deployment script reads it from `.env.prod`;
+when invoking Compose directly, pass `--env-file .env.prod`. The local Compose
+build reads it from the shell or Compose `.env` file.
 
 ### Next.js Configuration
 

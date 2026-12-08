@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { Toaster } from '@/components/ui/sonner';
 import { Navigation, Route, MapPin, Info, Car, Bike, User, Target, Check, TriangleAlert } from 'lucide-react';
 import RoutingForm from '@/components/Demo/RoutingForm';
+import RoutingCoverage from '@/components/Demo/RoutingCoverage';
 import ClosuresList from '@/components/Demo/ClosuresList';
 import { Closure } from '@/services/api';
 import { useLocationStatus } from '@/context/LocationContext';
@@ -219,7 +220,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
             if (response.status >= 500) {
                 throw new Error('Routing service is temporarily unavailable.');
             }
-            // Tag status so the caller can fall back on 400/404 (e.g. outside Switzerland).
+            // Tag status so the caller can fall back on 400/404.
             const e = new Error('Failed to calculate route. Please try again.');
             (e as any).status = response.status;
             throw e;
@@ -267,7 +268,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         return await calculateClosureAwareRoute(sourcePoint, destinationPoint, transportationMode);
                     } catch (err: any) {
                         if (err?.status !== 400 && err?.status !== 404) throw err;
-                        // Fallback (e.g. outside Switzerland): fetch closures by bbox and
+                        // Fallback: fetch closures by bbox and
                         // exclude them client-side via Valhalla.
                         const bbox = calculateBoundingBox(sourcePoint, destinationPoint);
                         const fallbackClosures: Closure[] = await fetchClosuresInPath(bbox);
@@ -506,7 +507,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         <span>Powered by Valhalla routing engine</span>
                     </div>
                     <div>Uses OpenStreetMap data and transportation-aware closure filtering</div>
-                    <div className="font-semibold text-gray-600">Coverage: Switzerland only</div>
+                    {!isMobile && <RoutingCoverage />}
                     <div className="font-bold text-gray-600">
                         {closuresInPath.filter(c => doesClosureAffectMode(c, transportationMode)).length} of {closuresInPath.length} closures affect {transportationMode}
                     </div>
@@ -578,7 +579,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                                     <Info className="w-3 h-3" />
                                     <span>Powered by Valhalla routing engine</span>
                                 </div>
-                                <div className="text-[10px] font-semibold text-gray-600 mt-1">Coverage: Switzerland only</div>
+                                <div className="text-[10px] mt-1"><RoutingCoverage /></div>
                             </div>
                         }
                     >

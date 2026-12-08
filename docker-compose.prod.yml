@@ -160,6 +160,7 @@ services:
                 docs: ./docs
             args:
                 NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+                NEXT_PUBLIC_ROUTING_COVERAGE: ${NEXT_PUBLIC_ROUTING_COVERAGE:-}
         container_name: osm_closures_frontend_prod
         env_file:
             - .env.prod
