@@ -17,7 +17,7 @@ them to Valhalla as `exclude_polygons` — so the returned route routes around t
 The frontend routing page (`frontend/app/closure-aware-routing/page.tsx`) calls
 this endpoint for its closure-aware route. It only falls back to calling Valhalla
 directly — excluding closures client-side via `exclude_locations` — when this
-endpoint returns `400`/`404` (e.g. for points outside Switzerland).
+endpoint returns `400`/`404`.
 
 Authentication is **optional**: anonymous callers get routing just like
 authenticated ones.
@@ -142,8 +142,8 @@ than failing the whole route.
 
 ## Limitations
 
-- **Switzerland only.** The Valhalla instance is built with Swiss tiles; routes
-  outside Switzerland will fail (typically `400`/`404`).
+- **Geographic coverage depends on the deployed Valhalla tiles.** See the
+  [user guide](user-guide.md#explore-a-closure-aware-route) for current coverage.
 - **No real-time traffic.** Routing considers only active closures, not live
   traffic, congestion, or travel-time conditions.
 - **Active, mode-relevant closures only.** Closures that are not currently

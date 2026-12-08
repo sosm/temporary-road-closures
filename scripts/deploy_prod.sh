@@ -20,6 +20,7 @@ fi
 
 # Source environment variables
 source .env.prod
+export NEXT_PUBLIC_ROUTING_COVERAGE
 
 # Validate required environment variables
 if [ -z "$DB_PASSWORD" ] || [ -z "$SECRET_KEY" ]; then
