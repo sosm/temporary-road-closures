@@ -77,17 +77,20 @@ services:
 
     # Valhalla routing engine
     valhalla:
-        image: ghcr.io/gis-ops/docker-valhalla/valhalla:3.5.1
+        image: ghcr.io/valhalla/valhalla-scripted:3.9.3
         container_name: osm_closures_valhalla
         ports:
             - "8002:8002"
         volumes:
-            - ./valhalla_data:/custom_files
+            - ../valhalla_data:/custom_files
         environment:
             - server_threads=20
             - serve_tiles=True
             - build_admins=True
             - build_time_zones=True
+            - use_default_speeds_config=False
+            - path_extension=current
+            - use_tiles_ignore_pbf=True
         healthcheck:
               test: ["CMD", "curl", "-f", "http://localhost:8002/status"]
               interval: 30s

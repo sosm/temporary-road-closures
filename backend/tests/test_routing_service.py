@@ -335,8 +335,8 @@ async def test_endpoint_no_closures_omits_exclude_polygons(mode):
     assert "exclude_polygons" not in body
 
 
-def test_valhalla_image_pinned_to_3_5_1():
-    """Version contract: the integration tests assume Valhalla 3.5.1, which is
+def test_valhalla_image_pinned_to_3_9_3():
+    """Version contract: the integration tests assume Valhalla 3.9.3, which is
     the image tag pinned in docker-compose.yml. (There is no /status endpoint or
     version-check code in the backend to assert against at runtime.)"""
     from pathlib import Path
@@ -344,7 +344,7 @@ def test_valhalla_image_pinned_to_3_5_1():
     compose = Path(__file__).resolve().parents[1] / "docker-compose.yml"
     assert compose.is_file(), f"docker-compose.yml not found at {compose}"
     text = compose.read_text()
-    assert "valhalla:3.5.1" in text, (
-        "Valhalla image is no longer pinned to 3.5.1 in docker-compose.yml; "
+    assert "valhalla-scripted:3.9.3" in text, (
+        "Valhalla image is no longer pinned to 3.9.3 in docker-compose.yml; "
         "the routing integration tests assume that version."
     )
