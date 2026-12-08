@@ -3,7 +3,7 @@ Tests for the Valhalla ``trace_attributes`` map-matching client.
 
 Valhalla is mocked throughout (mirroring test_routing_service.py) so the suite
 stays runnable without a live tile server. The canned response body below is a
-trimmed capture of a real Valhalla 3.5.1 response for a short Zurich trace.
+trimmed capture of a real Valhalla 3.9.3 response for a short Zurich trace.
 """
 
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -19,7 +19,7 @@ from app.services.valhalla_trace_service import (
     _parse_edges,
 )
 
-# Real Valhalla 3.5.1 output (trimmed). Note `length` is in KILOMETRES even
+# Real Valhalla 3.9.3 output (trimmed). Note `length` is in KILOMETRES even
 # though the response advertises `units`; the service converts to metres.
 _TRACE_RESPONSE = {
     "units": "kilometers",

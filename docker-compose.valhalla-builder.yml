@@ -1,0 +1,15 @@
+services:
+    valhalla-builder:
+        build:
+            context: .
+            dockerfile: valhalla/Dockerfile
+        environment:
+            UPDATE_PLANET: ${UPDATE_PLANET:-false}
+            REGION_MODE: ${REGION_MODE:-extract}
+            BUILD_THREADS: ${BUILD_THREADS:-4}
+            RELEASE_NAME: ${RELEASE_NAME:?Set RELEASE_NAME}
+        volumes:
+            - ${PLANET_DIR:?Set PLANET_DIR}:/planet
+            - ${POLYGON_FILE:-/dev/null}:/region/region.poly:ro
+            - ${BUILD_DIR:?Set BUILD_DIR}:/custom_files
+            - ${VALHALLA_CONFIG:?Set VALHALLA_CONFIG}:/config/valhalla.json:ro

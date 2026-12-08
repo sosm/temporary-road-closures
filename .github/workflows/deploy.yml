@@ -41,6 +41,9 @@ jobs:
               working-directory: ./backend
               run: pytest tests/ -v
 
+            - name: Test tile deployment
+              run: python3 scripts/test_deploy-tiles.py
+
             - name: Install frontend dependencies
               working-directory: ./frontend
               run: |

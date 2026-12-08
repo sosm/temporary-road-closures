@@ -1,0 +1,12 @@
+export RELEASE_NAME=dach-2026-12-07.2
+export PLANET_DIR=/home/simon/temporary-road-closures/openstreetmap/
+export BUILD_DIR=/home/simon/temporary-road-closures/openstreetmap/build
+export POLYGON_FILE=/home/simon/temporary-road-closures/openstreetmap/europe.poly
+export PLANET_DIR=/home/simon/temporary-road-closures/openstreetmap
+export VALHALLA_CONFIG=/home/simon/temporary-road-closures/valhalla/valhalla.json
+export BUILD_THREADS=4
+export REGION_MODE=extract
+export UPDATE_PLANET=true
+
+sudo env  VALHALLA_CONFIG="$VALHALLA_CONFIG" RELEASE_NAME="$RELEASE_NAME"   PLANET_DIR="$PLANET_DIR"   POLYGON_FILE="$POLYGON_FILE"   BUILD_DIR="$BUILD_DIR" BUILD_THREADS="$BUILD_THREADS" UPDATE_PLANET="$UPDATE_PLANET" docker compose -f docker-compose.valhalla-builder.yml run --rm valhalla-builder
+

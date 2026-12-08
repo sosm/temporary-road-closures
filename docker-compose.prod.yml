@@ -79,7 +79,7 @@ services:
 
     # Valhalla routing engine
     valhalla:
-        image: ghcr.io/gis-ops/docker-valhalla/valhalla:3.5.1
+        image: ghcr.io/valhalla/valhalla-scripted:3.9.3
         container_name: osm_closures_valhalla_prod
         volumes:
             - ./valhalla_data:/custom_files
@@ -87,6 +87,9 @@ services:
             - serve_tiles=True
             - build_admins=True
             - build_time_zones=True
+            - path_extension=current
+            - use_tiles_ignore_pbf=True
+            - use_default_speeds_config=False
         networks:
             - osm_network
         restart: unless-stopped
