@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS system_messages (
+    id SERIAL PRIMARY KEY,
+    type VARCHAR(20) NOT NULL,
+    message TEXT NOT NULL,
+    end_date TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);

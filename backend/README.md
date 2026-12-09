@@ -399,6 +399,14 @@ curl http://localhost:8000/health/detailed
 
 ### Statistics and Analytics
 
+System messages can be managed by moderators from the dashboard's **Manage
+system messages** link, without redeploying. Messages are plain text; an
+optional end time automatically removes them from the public view. The public
+API is `GET /api/v1/system-messages`. Moderators can list all messages at
+`GET /api/v1/system-messages/manage`, create them with
+`POST /api/v1/system-messages`, and update or delete them with `PUT` or
+`DELETE` at `/api/v1/system-messages/{id}`. API end dates must include a timezone.
+
 ```bash
 # Closure statistics
 curl http://localhost:8000/api/v1/closures/statistics/summary

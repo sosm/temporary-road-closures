@@ -16,7 +16,7 @@ from contextlib import asynccontextmanager
 from app.config import settings
 from app.core.database import init_database, close_database
 from app.core.exceptions import APIException, ValidationException
-from app.api import closures, users, auth
+from app.api import closures, users, auth, system_messages
 from app.api import openlr  # Import OpenLR endpoints
 from app.api import import_data  # Import data import endpoints
 
@@ -370,6 +370,12 @@ app.include_router(
 )
 
 app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
+
+app.include_router(
+    system_messages.router,
+    prefix=f"{settings.API_V1_STR}/system-messages",
+    tags=["system messages"],
+)
 
 app.include_router(
     auth.router, prefix=f"{settings.API_V1_STR}/auth", tags=["authentication"]
