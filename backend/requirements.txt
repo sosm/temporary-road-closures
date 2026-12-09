@@ -14,7 +14,7 @@ geoalchemy2==0.14.2
 # Data validation and settings (with email support)
 email-validator==2.4.0
 pydantic[email]==2.14.3
-pydantic-settings==2.14.2
+pydantic-settings==2.16.4
 
 # Authentication and security
 passlib[bcrypt]==1.7.4
