@@ -10,6 +10,7 @@ from app.models.base import BaseModel
 from app.models.user import User
 from app.models.closure import Closure, ClosureType, ClosureStatus
 from app.models.auth import AuthSession, AuthEvent, OAuthState
+from app.models.system_message import SystemMessage
 
 # Export models for easy importing
 __all__ = [
@@ -21,4 +22,5 @@ __all__ = [
     "AuthSession",
     "AuthEvent",
     "OAuthState",
+    "SystemMessage",
 ]

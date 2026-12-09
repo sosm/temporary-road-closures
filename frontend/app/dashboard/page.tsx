@@ -8,6 +8,8 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLe
 import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { useClosures } from '@/context/ClosuresContext';
 import DemoControlPanel from '@/components/Demo/DemoControlPanel';
+import SystemMessages from '@/components/SystemMessages';
+import Link from 'next/link';
 
 export default function DashboardPage() {
   const { state } = useClosures();
@@ -88,6 +90,11 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-6xl space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-3xl font-bold tracking-tight">Overview</h2>
+          </div>
+
+          <div className="rounded-lg border bg-white p-5">
+            <SystemMessages />
+            {state.user?.is_moderator && <Link className="mt-3 inline-block text-sm text-blue-700 underline" href="/system-messages">Manage system messages</Link>}
           </div>
 
           {/* KPI Cards row */}

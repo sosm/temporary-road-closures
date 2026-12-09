@@ -28,6 +28,12 @@ docker exec -i osm-closures-db psql -U postgres -d osm_closures < migrations/001
 
 ## Migration History
 
+### 005_add_system_messages.sql
+
+Creates the `system_messages` table for moderator-managed announcements. New
+databases create it at startup; apply this migration before deploying to an
+existing database if startup does not create tables. Rollback drops all messages.
+
 ### 004_add_closure_external_id.sql (2026-10-11)
 
 **Purpose**: Deduplicate re-imported third-party closures by a stable upstream ID (first used by the OST feed)
