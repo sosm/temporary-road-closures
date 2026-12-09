@@ -418,7 +418,18 @@ class ClosureService:
                     c.transport_mode,
                     c.is_bidirectional,
                     ST_AsMVTGeom(
-                        ST_Transform(c.geometry, 3857),
+                        ST_Transform(
+                            CASE
+                                WHEN :z <= 10
+                                AND ST_GeometryType(c.geometry) IN (
+                                        'ST_LineString',
+                                        'ST_MultiLineString'
+                                    )
+                                THEN ST_PointOnSurface(c.geometry)
+                                ELSE c.geometry
+                            END,
+                            3857
+                        ),
                         bounds.geom_3857,
                         4096, 64, true
                     ) AS geom

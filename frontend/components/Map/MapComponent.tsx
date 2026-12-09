@@ -517,7 +517,8 @@ const MapEventHandler: React.FC<{
             const { weight, radius } = sizeForZoom(map.getZoom()); // scale with zoom
             // `radius` styles point features in VectorGrid but is not on
             // PathOptions' type, hence the cast.
-            return { color, weight, opacity: 0.8, fill: true, fillColor: color, fillOpacity: 0.9, radius } as L.PathOptions;
+            return { color, weight, opacity: 0.8, fill: true,  lineCap: 'round',
+               lineJoin: 'round', fillColor: color, fillOpacity: 0.9, radius } as L.PathOptions;
         };
 
         const grid = (L as any).vectorGrid.protobuf(tileUrl, {
@@ -696,7 +697,7 @@ const MapEventHandler: React.FC<{
 // Ramp line/marker size with zoom: thinner when far out, thicker when close in.
 function sizeForZoom(zoom: number): { weight: number; radius: number } {
     const t = Math.max(0, Math.min(1, (zoom - 10) / 8)); // clamp z10..z18 -> 0..1
-    return { weight: 3 + t * 5, radius: 3 + t * 5 }; // 3..8
+    return { weight: 6 + t * 2, radius: 3 + t * 5 }; // line: 6..8px; point radius: 3..8px
 }
 
 // Helper functions
