@@ -17,6 +17,8 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MobileResponsiveStack } from '@/components/Layout/MobileResponsiveStack';
 import { cn } from '@/utils/utils';
+import ClosureVoting from '@/components/Map/ClosureVoting';
+import ClosureVoteTally from '@/components/Map/ClosureVoteTally';
 
 interface ClosuresListPanelProps {
     isOpen: boolean;
@@ -409,6 +411,16 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                                     )}
                                                 </div>
                                             </div>
+
+                                            <div className="mt-3">
+                                                <ClosureVoteTally
+                                                    key={`${closure.id}:${closure.upvotes}:${closure.downvotes}`}
+                                                    closureId={closure.id}
+                                                    upvotes={closure.upvotes}
+                                                    downvotes={closure.downvotes}
+                                                />
+                                            </div>
+                                            {isSelected && <ClosureVoting closure={closure} />}
 
                                             {/* Validation Status */}
                                             {!closure.is_valid && (

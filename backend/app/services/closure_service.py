@@ -3,7 +3,8 @@ Enhanced business logic for closure management with full OpenLR integration.
 """
 
 from sqlalchemy.orm import Session
-from sqlalchemy import func, and_, or_, text
+from sqlalchemy import func, and_, or_, text, case
+from sqlalchemy.exc import IntegrityError
 from geoalchemy2.functions import ST_AsGeoJSON, ST_GeomFromGeoJSON, ST_Intersects
 from typing import List, Optional, Dict, Any, Tuple
 import json
@@ -11,6 +12,7 @@ from datetime import datetime, timezone
 import logging
 
 from app.models.closure import Closure, ClosureStatus
+from app.models.closure_vote import ClosureVote
 from app.models.user import User
 from app.schemas.closure import ClosureCreate, ClosureUpdate, ClosureQueryParams
 from app.core.exceptions import (
@@ -230,6 +232,109 @@ class ClosureService:
             raise NotFoundException("Closure", closure_id)
 
         return closure
+
+    def get_vote_counts(self, closure_ids: List[int]) -> Dict[int, Dict[str, int]]:
+        """Up/down vote totals for the given closures (zeros if no votes)."""
+        counts = {cid: {"upvotes": 0, "downvotes": 0} for cid in closure_ids}
+        if not closure_ids:
+            return counts
+
+        rows = (
+            self.db.query(
+                ClosureVote.closure_id,
+                func.coalesce(func.sum(case((ClosureVote.value == 1, 1), else_=0)), 0),
+                func.coalesce(func.sum(case((ClosureVote.value == -1, 1), else_=0)), 0),
+            )
+            .filter(ClosureVote.closure_id.in_(closure_ids))
+            .group_by(ClosureVote.closure_id)
+            .all()
+        )
+        for closure_id, up, down in rows:
+            counts[closure_id] = {"upvotes": int(up), "downvotes": int(down)}
+        return counts
+
+    def _vote_summary(self, closure_id: int, user_id: int) -> Dict[str, Any]:
+        vote = (
+            self.db.query(ClosureVote.value)
+            .filter(
+                ClosureVote.closure_id == closure_id, ClosureVote.user_id == user_id
+            )
+            .scalar()
+        )
+        return {
+            "closure_id": closure_id,
+            **self.get_vote_counts([closure_id])[closure_id],
+            "user_vote": vote,
+        }
+
+    def _get_submitter_id(self, closure_id: int) -> int:
+        row = (
+            self.db.query(Closure.submitter_id).filter(Closure.id == closure_id).first()
+        )
+        if not row:
+            raise NotFoundException("Closure", closure_id)
+        return row[0]
+
+    def get_vote_summary(self, closure_id: int, user: Optional[User]) -> Dict[str, Any]:
+        """Vote totals plus the caller's own vote (None if anonymous/no vote)."""
+        self._get_submitter_id(closure_id)
+        if user is None:
+            return {
+                "closure_id": closure_id,
+                **self.get_vote_counts([closure_id])[closure_id],
+                "user_vote": None,
+            }
+        return self._vote_summary(closure_id, user.id)
+
+    def cast_vote(self, closure_id: int, user: User, value: int) -> Dict[str, Any]:
+        """
+        Record or change a user's vote. One vote per (closure, user): a repeat
+        call replaces the previous value.
+
+        Raises:
+            NotFoundException: If closure not found
+            ValidationException: If value is invalid or user owns the closure
+        """
+        if value not in (1, -1):
+            raise ValidationException("Vote value must be 1 or -1")
+
+        if self._get_submitter_id(closure_id) == user.id:
+            raise ValidationException("You cannot vote on your own closure")
+
+        for attempt in range(2):
+            vote = (
+                self.db.query(ClosureVote)
+                .filter(
+                    ClosureVote.closure_id == closure_id,
+                    ClosureVote.user_id == user.id,
+                )
+                .first()
+            )
+            if vote:
+                vote.value = value
+            else:
+                self.db.add(
+                    ClosureVote(closure_id=closure_id, user_id=user.id, value=value)
+                )
+            try:
+                self.db.commit()
+                break
+            except IntegrityError:
+                # Concurrent first vote by the same user; retry as an update.
+                self.db.rollback()
+                if attempt:
+                    raise
+
+        return self._vote_summary(closure_id, user.id)
+
+    def remove_vote(self, closure_id: int, user: User) -> Dict[str, Any]:
+        """Retract the user's vote (no-op if they have none)."""
+        self._get_submitter_id(closure_id)
+        self.db.query(ClosureVote).filter(
+            ClosureVote.closure_id == closure_id, ClosureVote.user_id == user.id
+        ).delete()
+        self.db.commit()
+        return self._vote_summary(closure_id, user.id)
 
     def delete_closure(self, closure_id: int, user: User) -> None:
         """
@@ -469,6 +574,7 @@ class ClosureService:
         )
 
         closure_dict = closure.to_dict()
+        closure_dict.update(self.get_vote_counts([closure_id])[closure_id])
 
         if geometry_result and geometry_result[0]:
             geometry = json.loads(geometry_result[0])
@@ -522,10 +628,13 @@ class ClosureService:
             for result in geometry_results
         }
 
+        vote_counts = self.get_vote_counts(closure_ids)
+
         # Convert closures to dict with geometry and OpenLR info
         result = []
         for closure in closures:
             closure_dict = closure.to_dict()
+            closure_dict.update(vote_counts[closure.id])
             geometry = geometry_map.get(closure.id)
 
             if geometry:

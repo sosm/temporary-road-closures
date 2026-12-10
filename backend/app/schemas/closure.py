@@ -3,7 +3,7 @@ Pydantic schemas for closure data validation and serialization.
 """
 
 from pydantic import BaseModel, Field, field_validator, model_validator
-from typing import Optional, Dict, Any, List, Union
+from typing import Optional, Dict, Any, List, Literal, Union
 from datetime import datetime
 from enum import Enum
 
@@ -244,6 +244,8 @@ class ClosureResponse(ClosureBase):
     duration_hours: Optional[float] = Field(
         None, description="Closure duration in hours"
     )
+    upvotes: int = Field(0, description="Number of users confirming the closure")
+    downvotes: int = Field(0, description="Number of users disputing the closure")
 
     model_config = {
         "from_attributes": True,
@@ -271,6 +273,21 @@ class ClosureResponse(ClosureBase):
             }
         },
     }
+
+
+class ClosureVoteRequest(BaseModel):
+    """Schema for casting a vote on a closure."""
+
+    value: Literal[1, -1] = Field(..., description="1 to confirm, -1 to dispute")
+
+
+class ClosureVoteSummary(BaseModel):
+    """Vote totals for a closure plus the caller's own vote."""
+
+    closure_id: int
+    upvotes: int = 0
+    downvotes: int = 0
+    user_vote: Optional[int] = Field(None, description="Caller's vote: 1, -1 or null")
 
 
 class ClosureListResponse(BaseModel):

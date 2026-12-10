@@ -1,6 +1,7 @@
 // components/Map/MapComponent.tsx
 "use client"
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -25,6 +26,8 @@ import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
 import { formatClosureTime } from '@/utils/closure-time';
 import { focusMapOnClosure } from '@/utils/map-focus';
+import ClosureVoting from '@/components/Map/ClosureVoting';
+import ClosureVoteTally from '@/components/Map/ClosureVoteTally';
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -238,6 +241,8 @@ const MapEventHandler: React.FC<{
     const routeLayersRef = useRef<L.LayerGroup>(new L.LayerGroup());
     // Track the closure popup so 'popupclose' can tell it apart from others.
     const closurePopupRef = useRef<L.Popup | null>(null);
+    const mapSelectedClosureRef = useRef<Closure | null>(null);
+    const [popupVote, setPopupVote] = useState<{ element: HTMLElement; closure: Closure } | null>(null);
     // Set by the grid click handler so the map click knows a feature was hit.
     const featureClickedRef = useRef(false);
 
@@ -558,12 +563,18 @@ const MapEventHandler: React.FC<{
                 toast.error('Could not load closure details.');
                 return;
             }
-            selectClosure(closure);
+            const content = document.createElement('div');
+            content.innerHTML = createClosurePopup(closure);
+            const voteElement = content.querySelector<HTMLDivElement>('.closure-popup-voting')!;
+            L.DomEvent.disableClickPropagation(voteElement);
             const popup = L.popup({ closeButton: true })
                 .setLatLng(latlng)
-                .setContent(createClosurePopup(closure))
+                .setContent(content)
                 .openOn(map);
             closurePopupRef.current = popup; // track for popupclose deselect
+            setPopupVote({ element: voteElement, closure });
+            mapSelectedClosureRef.current = closure;
+            selectClosure(closure);
         });
 
         // Closing the closure popup via its X deselects — unless another popup
@@ -571,6 +582,7 @@ const MapEventHandler: React.FC<{
         const onPopupClose = (e: L.PopupEvent) => {
             if (e.popup === closurePopupRef.current) {
                 closurePopupRef.current = null;
+                setPopupVote(null);
                 selectClosure(null);
             }
         };
@@ -627,6 +639,10 @@ const MapEventHandler: React.FC<{
 
     // Focus on selected closure
     useEffect(() => {
+        if (selectedClosure && selectedClosure === mapSelectedClosureRef.current) {
+            return;
+        }
+        mapSelectedClosureRef.current = null;
         if (selectedClosure) {
             const { points, isValid } = extractCoordinates(selectedClosure);
 
@@ -646,6 +662,18 @@ const MapEventHandler: React.FC<{
 
     return (
         <>
+            {popupVote && createPortal(
+                <>
+                    <ClosureVoteTally
+                        key={`${popupVote.closure.id}:${popupVote.closure.upvotes}:${popupVote.closure.downvotes}`}
+                        closureId={popupVote.closure.id}
+                        upvotes={popupVote.closure.upvotes}
+                        downvotes={popupVote.closure.downvotes}
+                    />
+                    <ClosureVoting closure={popupVote.closure} />
+                </>,
+                popupVote.element
+            )}
             {/* Small tile-loading spinner (bottom-right corner) */}
             {tilesLoading && (
                 <div className="absolute bottom-4 right-4 z-30 bg-white/90 rounded-full shadow-md p-1.5">
@@ -748,6 +776,7 @@ function createClosurePopup(closure: Closure): string {
                     <div><strong>Start:</strong> ${formatClosureTime(closure.start_time)}</div>
                     <div><strong>End:</strong> ${formatClosureTime(closure.end_time)}</div>
                 </div>
+                <div class="closure-popup-voting"></div>
                 <div class="mt-3 pt-2" style="border-top:1px solid #e5e7eb">
                     <button
                         onclick="var btn=this; navigator.clipboard.writeText(window.location.origin+'/closures?closureId=${closure.id}').then(function(){btn.textContent='✓ Copied!';setTimeout(function(){btn.textContent='🔗 Copy link';},2000)}).catch(function(){});"
