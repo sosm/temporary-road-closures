@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
+import { useClosures } from "@/context/ClosuresContext";
 
 const STORAGE_KEY = "temporary-road-closures:map-view";
 
@@ -11,8 +12,15 @@ interface MapCenter {
   loading: boolean;
 }
 
-export function PersistedMapView({ mapCenter }: { mapCenter: MapCenter }) {
+export function PersistedMapView({
+  mapCenter,
+  closureId = null,
+}: {
+  mapCenter: MapCenter;
+  closureId?: number | null;
+}) {
   const map = useMap();
+  const { state: { selectedClosure } } = useClosures();
   const initialized = useRef(false);
   const isRestoring = useRef(false);
 
@@ -21,12 +29,16 @@ export function PersistedMapView({ mapCenter }: { mapCenter: MapCenter }) {
 
     initialized.current = true;
 
+    if (closureId !== null && selectedClosure?.id === closureId) {
+      return;
+    }
+
     let center = mapCenter.center;
     let zoom = mapCenter.zoom;
 
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
+      if (saved && closureId === null) {
         const view = JSON.parse(saved) as {
           center?: unknown;
           zoom?: unknown;
@@ -57,6 +69,8 @@ export function PersistedMapView({ mapCenter }: { mapCenter: MapCenter }) {
     mapCenter.loading,
     mapCenter.center,
     mapCenter.zoom,
+    closureId,
+    selectedClosure?.id,
   ]);
 
   useEffect(() => {
