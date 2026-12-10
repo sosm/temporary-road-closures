@@ -28,6 +28,13 @@ docker exec -i osm-closures-db psql -U postgres -d osm_closures < migrations/001
 
 ## Migration History
 
+### 006_add_closure_votes.sql
+
+Creates the `closure_votes` table: one up (+1) or down (-1) vote per user per
+closure, enforced by a unique `(closure_id, user_id)` constraint. Counts are
+derived from this table; `confidence_level` is left untouched. New databases
+create it at startup. Rollback drops all votes.
+
 ### 005_add_system_messages.sql
 
 Creates the `system_messages` table for moderator-managed announcements. New

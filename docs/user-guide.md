@@ -18,6 +18,11 @@ Open [the closures map](/closures) to browse reported closures. Pan and zoom
 the map to explore an area. Select a closure on the map or in the closure list
 to see its details.
 
+Signed-in users can **Confirm** or **Dispute** a closure in its map popup or
+selected list entry. Each user has one vote per closure; choosing the other
+option changes that vote. You cannot vote on your own report. The displayed
+counts are separate from the report's original confidence level.
+
 Closure reports include a description, location, reason, and the period during
 which the closure is expected to apply. Treat reports as community-provided
 information and check local signs or official notices before travelling.

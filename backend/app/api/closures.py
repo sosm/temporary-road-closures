@@ -24,6 +24,8 @@ from app.schemas.closure import (
     ClosureListResponse,
     ClosureQueryParams,
     ClosureStatsResponse,
+    ClosureVoteRequest,
+    ClosureVoteSummary,
 )
 from app.services.closure_service import ClosureService
 from app.core.exceptions import NotFoundException, ValidationException
@@ -573,3 +575,64 @@ async def update_closure_status(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Closure with ID {closure_id} not found",
         )
+
+
+def _vote_call(closure_id: int, fn, *args):
+    try:
+        return ClosureVoteSummary(**fn(*args))
+    except NotFoundException:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Closure with ID {closure_id} not found",
+        )
+    except ValidationException as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
+
+
+@router.get(
+    "/{closure_id}/vote",
+    response_model=ClosureVoteSummary,
+    summary="Get closure vote summary",
+    description="Up/down vote totals and, if authenticated, the caller's own vote.",
+)
+async def get_closure_votes(
+    closure_id: int,
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user_optional),
+):
+    return _vote_call(
+        closure_id, ClosureService(db).get_vote_summary, closure_id, current_user
+    )
+
+
+@router.put(
+    "/{closure_id}/vote",
+    response_model=ClosureVoteSummary,
+    summary="Confirm or dispute a closure",
+    description="Cast (or change) your single vote: 1 confirms, -1 disputes.",
+)
+async def vote_on_closure(
+    closure_id: int,
+    vote: ClosureVoteRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    return _vote_call(
+        closure_id, ClosureService(db).cast_vote, closure_id, current_user, vote.value
+    )
+
+
+@router.delete(
+    "/{closure_id}/vote",
+    response_model=ClosureVoteSummary,
+    summary="Retract your vote",
+    description="Remove your vote on a closure, if any.",
+)
+async def remove_closure_vote(
+    closure_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    return _vote_call(
+        closure_id, ClosureService(db).remove_vote, closure_id, current_user
+    )

@@ -56,6 +56,13 @@ api.interceptors.response.use(
 // Updated types to match backend API with new features
 export type TransportMode = 'all' | 'car' | 'hgv' | 'bicycle' | 'foot' | 'motorcycle' | 'bus' | 'emergency';
 
+export interface ClosureVoteSummary {
+    closure_id: number;
+    upvotes: number;
+    downvotes: number;
+    user_vote: 1 | -1 | null;
+}
+
 export interface Closure {
     id: number;
     geometry: {
@@ -69,6 +76,8 @@ export interface Closure {
     status: 'active' | 'inactive' | 'expired' | 'planned';
     source: string;
     confidence_level: number;
+    upvotes?: number;
+    downvotes?: number;
     submitter_id: number;
     created_at: string;
     updated_at: string;
@@ -709,6 +718,18 @@ const fetchBackendAvailability = async (): Promise<boolean> => {
 
 // Main API object that switches between real and mock
 export const closuresApi = {
+    getVoteSummary: async (id: number): Promise<ClosureVoteSummary> => {
+        if (USE_MOCK_API) throw new Error('Voting is unavailable in demo mode.');
+        const response = await api.get<ClosureVoteSummary>(`/api/v1/closures/${id}/vote`);
+        return response.data;
+    },
+
+    castVote: async (id: number, value: 1 | -1): Promise<ClosureVoteSummary> => {
+        if (USE_MOCK_API) throw new Error('Voting is unavailable in demo mode.');
+        const response = await api.put<ClosureVoteSummary>(`/api/v1/closures/${id}/vote`, { value });
+        return response.data;
+    },
+
     getClosures: async (bbox?: BoundingBox, page: number = 1, size: number = 50): Promise<Closure[]> => {
         if (USE_MOCK_API) {
             console.log('📍 Using mock data for closures');
