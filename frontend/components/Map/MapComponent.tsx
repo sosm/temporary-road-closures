@@ -540,6 +540,19 @@ const MapEventHandler: React.FC<{
 
         vectorGridRef.current = grid;
 
+	// we need to be able to click on both actual point closures
+	// and the points we generate for linear ones when zoomed out
+	const originalCreateLayer = grid._createLayer;
+        grid._createLayer = function (feature: any, pxPerExtent: any) {
+            const layer = originalCreateLayer.call(this, feature, pxPerExtent);
+            if (feature.type === 1) {
+               // Point symbolizers never set _latlng, so Leaflet's click handling
+               // crashes on getLatLng(); disable it so it uses the mouse position.
+               layer.getLatLng = undefined;
+            }
+            return layer;
+       };
+
         // Show a spinner while tiles are in flight during pan/zoom.
         const onLoading = () => setTilesLoading(true);
         const onLoad = () => setTilesLoading(false);
@@ -553,7 +566,15 @@ const MapEventHandler: React.FC<{
             const id: number | undefined = e?.layer?.properties?.id;
             if (id == null) return;
             featureClickedRef.current = true; // tell the map click a feature was hit
+	   
             const latlng = e.latlng; // capture before await; Leaflet may recycle e
+
+            // At low zoom, zoom to the clicked location before opening a popup.
+            if (map.getZoom() < 13) {
+                map.flyTo(latlng, 15);
+                return;
+            }
+
             let closure: Closure;
             try {
                 closure = await closuresApi.getClosure(id);
