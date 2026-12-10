@@ -217,21 +217,24 @@ function ClosuresPageContent() {
   const [isEditFormMinimized, setIsEditFormMinimized] = useState(false);
 
   const searchParams = useSearchParams();
-  const highlightId = searchParams.get('highlight');
+  const rawClosureId = searchParams.get('closureId');
+  const parsedClosureId = rawClosureId === null ? null : Number.parseInt(rawClosureId, 10);
+  const closureId =
+    parsedClosureId !== null && Number.isSafeInteger(parsedClosureId) && parsedClosureId > 0
+      ? parsedClosureId
+      : null;
 
   // Move useClosures hook here, before any conditional returns
   const { state, stopEditingClosure, selectClosure } = useClosures();
   const { editingClosure, editLoading } = state;
 
-  // Auto-select closure when a ?highlight=<id> permalink is loaded
+  // Auto-select closure when a ?closureId=<id> permalink is loaded
   useEffect(() => {
-    if (!highlightId) return;
-    const id = parseInt(highlightId, 10);
-    if (isNaN(id)) return;
-    closuresApi.getClosure(id)
+    if (closureId === null) return;
+    closuresApi.getClosure(closureId)
       .then(closure => selectClosure(closure))
       .catch(() => {});
-  }, [highlightId, selectClosure]);
+  }, [closureId, selectClosure]);
 
   // Route state 
   const [routeState, setRouteState] = useState<{
@@ -462,6 +465,7 @@ function ClosuresPageContent() {
           onFinishSelection={handleFinishSelection}
           onRouteCalculated={handleRouteCalculated}
           geometryType={geometryType}
+          closureId={closureId}
         />
 
         {/* Create Form Sidebar */}
