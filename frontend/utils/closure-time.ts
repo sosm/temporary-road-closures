@@ -14,4 +14,4 @@ export const parseClosureTime = (value: string): Date => {
 };
 
 export const formatClosureTime = (value: string): string =>
-    format(parseClosureTime(value), 'MMM dd, HH:mm');
+    format(parseClosureTime(value), 'yyyy MMM dd, HH:mm');
