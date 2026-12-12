@@ -52,6 +52,7 @@ OST_SITUATION_ID_PROPERTY = "id"
 # location pattern anchors on "Sachlage:" rather than on a fixed word.
 _OST_LOCATION_RE = re.compile(r"^([^:]+):\s*(.+?)\s+Sachlage:")
 _OST_SACHLAGE_RE = re.compile(r"Sachlage:\s*(.+?)\s+Dauer:")
+_OST_STRECKEN_SPERRUNG_RE = re.compile(r"Sachlage:\s*Strecke gesperrt\s*")
 
 # "23.10.2023 07:00", time optional. The qualifier between "Dauer:" and the
 # first date ("voraussichtlich") is deliberately skipped, not captured.
@@ -679,6 +680,11 @@ class ImportService:
         comment = self._normalise_ost_comment(properties.get("comment:de"))
         if not comment:
             raise ValueError("Missing required field: comment:de")
+        
+        # in the future extract more values here, "verkehrsbehinderung"
+        # it is just a bit of a pain
+        if not _OST_STRECKEN_SPERRUNG_RE.search(comment):
+            raise ValueError("Not a complete closure")
 
         # Geometry is the feed's precomputed convenience LineString. The
         # authoritative location reference is osm_routepoints plus
@@ -775,6 +781,7 @@ class ImportService:
             return OST_DEFAULT_CLOSURE_TYPE
 
         sachlage = match.group(1).lower()
+        
         for term, closure_type in OST_SACHLAGE_TYPE_MAP.items():
             if term in sachlage:
                 return closure_type
