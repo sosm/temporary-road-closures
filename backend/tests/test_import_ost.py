@@ -40,7 +40,7 @@ _COORDS = [[8.5410, 47.3760], [8.5430, 47.3770], [8.5450, 47.3780]]
 _COMMENT_DE = (
     "Freigegeben: Bahnhofstrasse 12, 8001 Zürich, Switzerland &lt;-&gt; "
     "Bahnhofstrasse 24, 8001 Zürich, Switzerland  "
-    "Sachlage: Verkehrsbehinderung Baustelle "
+    "Sachlage: Strecke gesperrt Baustelle "
     "Dauer:  voraussichtlich 24.08.2026 07:00 bis 11.09.2026 17:30 "
     "Empfehlung: eine lokale Umleitung ist eingerichtet "
     "Empfohlene Umleitung: lokale Umleitung"
@@ -149,7 +149,7 @@ def _parse(feature):
 
 
 def _with_sachlage(sachlage):
-    return _COMMENT_DE.replace("Verkehrsbehinderung Baustelle", sachlage)
+    return _COMMENT_DE.replace("Strecke gesperrt Baustelle", sachlage)
 
 
 def _with_dauer(dauer):
@@ -187,12 +187,12 @@ def test_missing_german_comment_is_rejected():
 @pytest.mark.parametrize(
     ("sachlage", "expected"),
     [
-        ("Verkehrsbehinderung Baustelle", ClosureType.CONSTRUCTION),
-        ("Verkehrsbehinderung Bauarbeiten", ClosureType.CONSTRUCTION),
-        ("Verkehrsbehinderung Unfall", ClosureType.ACCIDENT),
-        ("Verkehrsbehinderung Veranstaltung", ClosureType.EVENT),
-        ("Verkehrsbehinderung Unterhalt", ClosureType.MAINTENANCE),
-        ("Verkehrsbehinderung Witterung", ClosureType.WEATHER),
+        ("Strecke gesperrt Baustelle", ClosureType.CONSTRUCTION),
+        ("Strecke gesperrt Bauarbeiten", ClosureType.CONSTRUCTION),
+        ("Strecke gesperrt Unfall", ClosureType.ACCIDENT),
+        ("Strecke gesperrt Veranstaltung", ClosureType.EVENT),
+        ("Strecke gesperrt Unterhalt", ClosureType.MAINTENANCE),
+        ("Strecke gesperrt Witterung", ClosureType.WEATHER),
     ],
 )
 def test_sachlage_vocabulary_is_mapped(sachlage, expected):
@@ -201,14 +201,20 @@ def test_sachlage_vocabulary_is_mapped(sachlage, expected):
 
 def test_unknown_sachlage_falls_back_to_other():
     """An unmapped cause must degrade, not fail the record."""
-    closure = _parse(_feature(comment=_with_sachlage("Gleisersatzarbeiten")))
+    closure = _parse(_feature(comment=_with_sachlage("Strecke gesperrt Gleisersatzarbeiten")))
     assert closure.closure_type is ClosureType.OTHER
 
 
-def test_missing_sachlage_clause_falls_back_to_other():
-    comment = _COMMENT_DE.replace("Sachlage: Verkehrsbehinderung Baustelle ", "")
-    assert _parse(_feature(comment=comment)).closure_type is ClosureType.OTHER
+def test_missing_sachlage_clause_is_rejected():
+    comment = _COMMENT_DE.replace("Sachlage: Strecke gesperrt Baustelle ", "")
+    with pytest.raises(ValueError, match="Not a complete closure"):
+        _parse(_feature(comment=comment))
 
+
+def test_non_full_closures_are_rejected():
+    comment = _COMMENT_DE.replace("Strecke gesperrt", "Verkehrsbehinderung")
+    with pytest.raises(ValueError, match="Not a complete closure"):
+        _parse(_feature(comment=comment))
 
 # --- Dauer parsing ----------------------------------------------------------
 
@@ -281,7 +287,7 @@ def test_description_carries_status_location_and_cause():
     description = _parse(_feature()).description
     assert "Freigegeben" in description
     assert "Bahnhofstrasse 12" in description
-    assert "Verkehrsbehinderung Baustelle" in description
+    assert "Strecke gesperrt Baustelle" in description
 
 
 def test_transport_mode_defaults_to_all():
