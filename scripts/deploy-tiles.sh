@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-archive=$(realpath "${1:?Usage: bash valhalla/deploy_valhalla_release.sh RELEASE.tar}")
+archive=$(realpath "${1:?Usage: bash scripts/deploy-tiles.sh RELEASE.tar}")
 route=${VALHALLA_SMOKE_ROUTE:?Set VALHALLA_SMOKE_ROUTE to a Valhalla route request JSON}
 [[ -f "$archive" && -f "$archive.sha256" ]] || {
     echo "Bundle and adjacent .sha256 file are required" >&2; exit 1;
@@ -20,6 +20,12 @@ flock -n 9 || { echo "Another deployment is running" >&2; exit 1; }
     exit 1
 }
 previous=$(readlink "$data/current")
+releases_dir=$(realpath "$data/releases")
+previous_dir=$(realpath "$data/current")
+[[ "$(dirname "$previous_dir")" == "$releases_dir" ]] || {
+    echo "Current release must resolve to a directory directly inside $releases_dir" >&2
+    exit 1
+}
 read -r expected_hash expected_name < "$archive.sha256"
 [[ "$expected_hash" =~ ^[0-9a-f]{64}$ && "$expected_name" == "$(basename "$archive")" ]] || {
     echo "Invalid bundle checksum file" >&2; exit 1;
@@ -29,7 +35,7 @@ actual_hash=$(sha256sum "$archive" | cut -d' ' -f1)
     echo "Bundle checksum mismatch" >&2; exit 1;
 }
 
-release=$(mktemp -d "$data/releases/release.XXXXXXXX")
+release=$(mktemp -d "$releases_dir/release.XXXXXXXX")
 chmod 0755 "$release"
 echo "Unpacking trusted bundle to $release"
 tar --no-same-owner -xf "$archive" -C "$release"
@@ -75,3 +81,15 @@ done
 [[ "$healthy" == true ]] || { echo "Health or route check failed" >&2; exit 1; }
 trap - EXIT
 echo "Deployed $release; previous release remains at $previous"
+
+for candidate in "$releases_dir"/*; do
+    [[ -d "$candidate" && ! -L "$candidate" ]] || continue
+    name=${candidate##*/}
+    [[ "$name" == legacy || "$name" =~ ^release\.[[:alnum:]]{8}$ ]] || continue
+    [[ "$candidate" != "$release" && "$candidate" != "$previous_dir" ]] || continue
+    echo "Removing old release $candidate"
+    rm -r -- "$candidate" || {
+        echo "Failed to remove old release $candidate; the new release remains active" >&2
+        exit 1
+    }
+done
