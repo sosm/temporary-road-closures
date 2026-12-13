@@ -16,6 +16,8 @@ region_mode=${REGION_MODE:-extract}
 [[ -r "$planet" ]] || {
     echo "Planet is missing or unreadable" >&2; exit 1;
 }
+exec 8>/custom_files/.valhalla-build.lock
+flock -n 8 || { echo "Another build is using this build directory" >&2; exit 1; }
 [[ ! -e "/custom_files/$name.tar" && ! -e "/custom_files/$name.tar.sha256" ]] || {
     echo "Release already exists: $name" >&2; exit 1;
 }
@@ -89,4 +91,13 @@ tar -C "$stage" -cf "/custom_files/$name.tar.partial" \
 mv "/custom_files/$name.tar.partial" "/custom_files/$name.tar"
 (cd /custom_files && sha256sum "$name.tar" > "$name.tar.sha256")
 echo "Created /custom_files/$name.tar and /custom_files/$name.tar.sha256"
-echo "Build directory retained for inspection: $stage"
+
+for candidate in /custom_files/build.*; do
+    [[ -d "$candidate" && ! -L "$candidate" ]] || continue
+    [[ "${candidate##*/}" =~ ^build\.[[:alnum:]]{8}$ ]] || continue
+    echo "Removing build directory $candidate"
+    rm -r -- "$candidate" || {
+        echo "Failed to remove build directory $candidate; the bundle remains available" >&2
+        exit 1
+    }
+done

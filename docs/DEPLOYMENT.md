@@ -106,7 +106,7 @@ a route request with points known to be routable within the chosen region:
 
 ```bash
 export VALHALLA_SMOKE_ROUTE='{"locations":[{"lat":47.3769,"lon":8.5417},{"lat":47.3780,"lon":8.5430}],"costing":"auto"}'
-bash valhalla/deploy.sh /path/to/dach-2026-12-06.tar
+bash bash scripts/deploy-tiles.sh /path/to/dach-2026-12-06.tar
 ```
 
 The script stages the release, stops Valhalla, switches the link, and checks
