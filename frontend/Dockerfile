@@ -18,9 +18,10 @@ COPY . .
 
 # Build arguments
 ARG NEXT_PUBLIC_API_URL
-    PHOTON_API_URL
+ARG PHOTON_API_URL
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
     NODE_ENV=production \
+    PHOTON_API_URL=${PHOTON_API_URL} \
     NEXT_PUBLIC_VALHALLA_URL=https://valhalla1.openstreetmap.de/route \
     NEXT_PUBLIC_USE_MOCK_API=false \
     NEXT_PUBLIC_DEBUG_ROUTING=false
