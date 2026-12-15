@@ -18,6 +18,7 @@ COPY . .
 
 # Build arguments
 ARG NEXT_PUBLIC_API_URL
+    PHOTON_API_URL
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
     NODE_ENV=production \
     NEXT_PUBLIC_VALHALLA_URL=https://valhalla1.openstreetmap.de/route \
