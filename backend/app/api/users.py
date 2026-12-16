@@ -517,6 +517,11 @@ async def get_api_key(current_user: User = Depends(get_current_active_user)):
     Returns the user's current API key that can be used for programmatic
     access to the API. The API key should be included in the X-API-Key header.
     """
+    if not current_user.api_key:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No API key exists for this user",
+        )
     return ApiKeyResponse(
         api_key=current_user.api_key, created_at=current_user.created_at
     )
