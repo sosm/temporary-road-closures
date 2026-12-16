@@ -8,7 +8,7 @@ gunicorn==23.0.0
 
 # Database and ORM
 sqlalchemy==2.0.51
-psycopg2-binary==2.9.9
+psycopg2-binary==2.9.13
 geoalchemy2==0.14.2
 
 # Data validation and settings (with email support)
