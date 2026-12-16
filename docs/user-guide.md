@@ -93,6 +93,15 @@ The map displays the direct route as a gray dashed line and the closure-aware
 route as a blue line. Review the routes and the closures listed in the sidebar
 before travelling.
 
+### Map legend
+
+- **Red closures:** active and affect the selected travel mode.
+- **Green closures:** active but do not affect the selected travel mode.
+- **Gray closures:** inactive or expired.
+- **Solid blue line:** closure-aware route.
+- **Dashed gray line:** direct route without closure avoidance.
+- **Green `S` marker / red `D` marker:** route start / destination.
+
 Closure-aware routing coverage for the production service is currently limited
 to Europe. Coverage depends on the routing tiles deployeds and other
 installations may differ. Routing results are informational only, follow road signs
