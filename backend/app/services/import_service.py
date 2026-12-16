@@ -42,9 +42,8 @@ OST_DEFAULT_CLOSURE_TYPE = ClosureType.OTHER
 OST_DEFAULT_TRANSPORT_MODE = TransportMode.ALL
 
 # OST confirmed the feed will carry a stable traffic situation ID, e.g.
-# "situation.287191.1.1.1", but no sample has shown it yet, so this property
-# NAME IS UNCONFIRMED. Change it here only.
-OST_SITUATION_ID_PROPERTY = "situation_id"
+# "situation.287191.1.1.1" 
+OST_SITUATION_ID_PROPERTY = "id"
 
 # comment:de reads:
 #   "<Status>: <address> <-> <address>  Sachlage: <cause> Dauer: <qualifier>
