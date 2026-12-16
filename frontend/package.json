@@ -14,7 +14,7 @@
     "test:routing": "node scripts/test-valhalla.js"
   },
   "dependencies": {
-    "@base-ui/react": "^1.3.0",
+    "@base-ui/react": "^1.9.0",
     "axios": "^1.22.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
