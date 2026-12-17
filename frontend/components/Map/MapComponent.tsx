@@ -675,11 +675,20 @@ const MapEventHandler: React.FC<{
             const frame = window.requestAnimationFrame(() => {
                 if (selectedClosure.geometry.type === 'Point' || selectedClosure.geometry.type === 'LineString') {
                     focusMapOnClosure(map, points, selectedClosure.geometry.type, isMobile);
-                }
+                    // Refresh the closure list explicitly after permalink focus.
+                    // This handles cases where the map view does not emit moveend.
+                    const bounds = map.getBounds();
+                    fetchClosures({
+                        north: bounds.getNorth(),
+                        south: bounds.getSouth(),
+                        east: bounds.getEast(),
+                        west: bounds.getWest(),
+                    });
+	    	}
             });
             return () => window.cancelAnimationFrame(frame);
         }
-    }, [selectedClosure, map, isMobile]);
+    }, [selectedClosure, map, isMobile, fetchClosures]);
 
     return (
         <>
