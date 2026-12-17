@@ -26,6 +26,7 @@ import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
 import { formatClosureTime } from '@/utils/closure-time';
 import { focusMapOnClosure } from '@/utils/map-focus';
+import { escapeHtml } from '@/utils/escape-html';
 import ClosureVoting from '@/components/Map/ClosureVoting';
 import ClosureVoteTally from '@/components/Map/ClosureVoteTally';
 
@@ -588,7 +589,7 @@ const MapEventHandler: React.FC<{
             content.innerHTML = createClosurePopup(closure);
             const voteElement = content.querySelector<HTMLDivElement>('.closure-popup-voting')!;
             L.DomEvent.disableClickPropagation(voteElement);
-            const popup = L.popup({ closeButton: true })
+            const popup = L.popup({ closeButton: true, maxHeight: 300 })
                 .setLatLng(latlng)
                 .setContent(content)
                 .openOn(map);
@@ -775,7 +776,7 @@ function getClosureColorFromStatus(status: string | undefined): string {
     }
 }
 
-function createClosurePopup(closure: Closure): string {
+export function createClosurePopup(closure: Closure): string {
 
     const getDurationText = (hours: number) => {
         if (hours < 1) return `${Math.round(hours * 60)} minutes`;
@@ -790,15 +791,17 @@ function createClosurePopup(closure: Closure): string {
     };
 
     return `
-        <div class="closure-popup">
-            <h3 class="font-semibold text-gray-900 mb-2">${closure.description}</h3>
+        <div class="closure-popup" style="overflow-wrap:anywhere">
+            <h3 class="font-semibold text-gray-900 mb-2" style="white-space:pre-wrap">${escapeHtml(closure.description)}</h3>
             <div class="space-y-1 text-sm">
                 <div><strong>Type:</strong> ${closure.closure_type.replace('_', ' ')}</div>
 		<div><strong>Transport mode:</strong> ${formatTransportMode(closure.transport_mode)}</div>
                 <div><strong>Status:</strong> <span class="capitalize ${closure.status === 'active' ? 'text-red-600' :
             closure.status === 'expired' ? 'text-gray-600' : 'text-blue-600'
         }">${closure.status}</span></div>
-                <div><strong>Source:</strong> ${closure.source}</div>
+                <div><strong>Source:</strong> ${escapeHtml(closure.source || '')}</div>
+                ${closure.attribution ? `<div><strong>Attribution:</strong> ${escapeHtml(closure.attribution)}</div>` : ''}
+                ${closure.data_license ? `<div><strong>Data license:</strong> ${escapeHtml(closure.data_license)}</div>` : ''}
                 <div><strong>Duration:</strong> ${getDurationText(closure.duration_hours)}</div>
                 <div><strong>Confidence:</strong> ${closure.confidence_level}/10</div>
                 ${getDirectionText(closure)}

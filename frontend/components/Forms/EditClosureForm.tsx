@@ -212,8 +212,10 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
                             <textarea
                                 {...register('description', {
                                     required: 'Description is required',
+                                    maxLength: { value: 1000, message: 'Description must be at most 1000 characters' },
 				    validate: (value) => value.trim().length >= 10 || 'Description must be at least 10 characters'
                                 })}
+                                maxLength={1000}
                                 placeholder="Describe the road closure..."
                                 className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-sm"
                                 rows={3}
@@ -454,8 +456,10 @@ const EditClosureForm: React.FC<EditClosureFormProps> = ({
                                 type="text"
                                 {...register('source', {
                                     required: 'Source is required',
-				    validate: (value) => value.trim().length >= 2 || 'Description must be at least 2 characters'
+                                    maxLength: { value: 100, message: 'Source must be at most 100 characters' },
+				    validate: (value) => value.trim().length >= 2 || 'Source must be at least 2 characters'
                                 })}
+                                maxLength={100}
                                 placeholder="e.g., City of Chicago, CPD District 1"
                                 className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                             />

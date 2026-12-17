@@ -275,7 +275,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
 	const fieldsToValidate: (keyof FormData)[] = currentStep === 1
             ? ['description', 'closure_type', 'confidence_level', 'geometry_type']
             : currentStep === 2
-                ? ['start_time', 'end_time', 'source']
+                ? ['start_time', 'end_time', 'source', 'attribution', 'data_license']
                 : [];
 
         const isValid = await trigger(fieldsToValidate as any);
@@ -429,8 +429,10 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                             <Textarea
                                 {...register('description', {
                                     required: 'Description is required',
+                                    maxLength: { value: 1000, message: 'Description must be at most 1000 characters' },
 				    validate: (value) => value.trim().length >= 10 || 'Description must be at least 10 characters'
                                 })}
+                                maxLength={1000}
                                 placeholder="Describe the road closure..."
                                 className="resize-none"
                                 rows={3}
@@ -845,8 +847,10 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                                 type="text"
                                 {...register('source', {
                                     required: 'Source is required',
-				    validate: (value) => value.trim().length >= 2 || 'Description must be at least 2 characters'
+                                    maxLength: { value: 100, message: 'Source must be at most 100 characters' },
+				    validate: (value) => value.trim().length >= 2 || 'Source must be at least 2 characters'
                                 })}
+                                maxLength={100}
                                 placeholder="e.g., City of Chicago, CPD District 1"
                             />
                             {errors.source && (
@@ -862,9 +866,15 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                             </label>
                             <Input
                                 type="text"
-                                {...register('attribution')}
+                                {...register('attribution', {
+                                    maxLength: { value: 500, message: 'Attribution must be at most 500 characters' },
+                                })}
+                                maxLength={500}
                                 placeholder="e.g., © City Transportation Department"
                             />
+                            {errors.attribution && (
+                                <p className="text-sm text-red-600">{errors.attribution.message}</p>
+                            )}
                             <p className="text-xs text-gray-500">
                                 Credit for third-party data sources. This will be displayed with the closure information.
                             </p>
@@ -878,9 +888,15 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
                             </label>
                             <Input
                                 type="text"
-                                {...register('data_license')}
+                                {...register('data_license', {
+                                    maxLength: { value: 100, message: 'Data license must be at most 100 characters' },
+                                })}
+                                maxLength={100}
                                 placeholder="e.g., CC BY 4.0, ODbL"
                             />
+                            {errors.data_license && (
+                                <p className="text-sm text-red-600">{errors.data_license.message}</p>
+                            )}
                             <p className="text-xs text-gray-500">
                                 License under which this data is provided (e.g., Creative Commons, Open Database License).
                             </p>

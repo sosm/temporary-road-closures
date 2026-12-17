@@ -338,12 +338,10 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                             </div>
 
                                             {/* Description */}
-                                            <h3 className="text-sm font-bold text-foreground leading-tight mb-1 line-clamp-2">
-                                                {closure.description}
-                                            </h3>
-                                            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70 mb-3 ml-0.5">
-                                                <div className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                                                <span className="font-medium tracking-tight">Source: {closure.source}</span>
+                                            <div className="mb-3 rounded-md border border-border/60 px-2 py-1.5">
+                                                <h3 className="text-sm font-bold text-foreground leading-tight line-clamp-2 [overflow-wrap:anywhere]" title={closure.description}>
+                                                    {closure.description}
+                                                </h3>
                                             </div>
 
                                             {/* Meta Info Grid */}
@@ -372,9 +370,9 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                                     </span>
                                                 </div>
 
-                                                <div className="flex items-center space-x-1">
-                                                    <Building2 className="w-3 h-3" />
-                                                    <span>Source: {closure.source}</span>
+                                                <div className="flex min-w-0 items-center space-x-1">
+                                                    <Building2 className="w-3 h-3 shrink-0" />
+                                                    <span className="min-w-0 truncate" title={closure.source}>Source: {closure.source}</span>
                                                 </div>
 
                                                 <div className="flex items-center space-x-1">

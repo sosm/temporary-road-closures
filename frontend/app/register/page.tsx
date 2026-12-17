@@ -228,8 +228,10 @@ function RegisterContent() {
                                     <Mail className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                                     <Input id="email" type="email" autoComplete="email" placeholder="Enter your email address"
                                         className={inputClass(!!errors.email)}
+                                        maxLength={255}
                                         {...register('email', {
                                             required: 'Email is required',
+                                            maxLength: { value: 255, message: 'Max 255 characters' },
                                             pattern: { value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, message: 'Invalid email address' },
                                             onChange: () => clearErrors('email')
                                         })} />
