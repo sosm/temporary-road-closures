@@ -233,7 +233,10 @@ function ClosuresPageContent() {
     if (closureId === null) return;
     closuresApi.getClosure(closureId)
       .then(closure => selectClosure(closure))
-      .catch(() => {});
+      .catch((error) => {
+        console.error('Failed to load permalink closure:', closureId, error);
+        toast.error(`Could not load closure #${closureId}.`);
+      });
   }, [closureId, selectClosure]);
 
   // Route state 
