@@ -7,6 +7,7 @@ import SystemMessages from '@/components/SystemMessages';
 interface GlobalStats {
     total_closures: number;
     valid_closures: number;
+    upcoming_closures: number;
 }
 
 const Hero: React.FC = () => {
@@ -56,6 +57,10 @@ const Hero: React.FC = () => {
                                         <div className="rounded-lg bg-blue-50 p-4">
                                             <dt className="text-sm text-gray-600">Active now</dt>
                                             <dd className="text-3xl font-bold text-blue-700">{stats.valid_closures.toLocaleString()}</dd>
+                                        </div>
+                                        <div className="rounded-lg bg-yellow-50 p-4">
+                                            <dt className="text-sm text-gray-600">Upcoming</dt>
+                                            <dd className="text-3xl font-bold text-yellow-700">{stats.upcoming_closures.toLocaleString()}</dd>
                                         </div>
                                         <div className="rounded-lg bg-gray-50 p-4">
                                             <dt className="text-sm text-gray-600">Total recorded</dt>

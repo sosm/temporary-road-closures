@@ -333,6 +333,7 @@ class ClosureStatsResponse(BaseModel):
 
     total_closures: int = Field(..., description="Total number of closures")
     valid_closures: int = Field(..., description="Number of valid closures")
+    upcoming_closures: int = Field(..., description="Number of closures starting in the future")
     by_type: Dict[str, int] = Field(..., description="Closures by type")
     by_status: Dict[str, int] = Field(..., description="Closures by status")
     avg_duration_hours: Optional[float] = Field(
