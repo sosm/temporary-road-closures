@@ -161,6 +161,7 @@ services:
             args:
                 NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
                 NEXT_PUBLIC_ROUTING_COVERAGE: ${NEXT_PUBLIC_ROUTING_COVERAGE:-}
+                NEXT_PUBLIC_VALHALLA_URL: ${NEXT_PUBLIC_VALHALLA_URL:-https://valhalla1.openstreetmap.de/route}
                 PHOTON_API_URL: ${PHOTON_API_URL}
         container_name: osm_closures_frontend_prod
         env_file:
@@ -168,7 +169,7 @@ services:
         environment:
             NODE_ENV: production
             NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
-            NEXT_PUBLIC_VALHALLA_URL: http://valhalla:8002/route
+            NEXT_PUBLIC_VALHALLA_URL: ${NEXT_PUBLIC_VALHALLA_URL:-https://valhalla1.openstreetmap.de/route}
             NEXT_PUBLIC_USE_MOCK_API: "false"
             NEXT_PUBLIC_DEBUG_ROUTING: "false"
         networks:
