@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 engine_kwargs = {
     "pool_size": settings.DB_POOL_SIZE,
     "max_overflow": settings.DB_MAX_OVERFLOW,
+    "pool_timeout": settings.DB_POOL_TIMEOUT,
     "pool_recycle": settings.DB_POOL_RECYCLE,
     "pool_pre_ping": True,  # Verify connections before use
 }
