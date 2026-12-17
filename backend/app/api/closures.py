@@ -5,8 +5,10 @@ API endpoints for closure management.
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Path, Response
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
+from pydantic import ValidationError
 from typing import List, Optional
 import math
+import logging
 
 from app.core.database import get_db
 from app.api.deps import (
@@ -32,6 +34,29 @@ from app.core.exceptions import NotFoundException, ValidationException
 
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+def serialize_closure(closure_dict: dict) -> ClosureResponse | None:
+    """Validate a database record for API output; skip malformed/invalid rows."""
+    try:
+        return ClosureResponse.model_validate(closure_dict)
+    except ValidationError as exc:
+        logger.warning(
+            "Skipping invalid closure record %r: %s",
+            closure_dict.get("id"),
+            exc,
+        )
+        return None
+
+
+def serialize_closures(closure_dicts: list[dict]) -> list[ClosureResponse]:
+    """Serialize valid closure records while skipping and logging invalid ones."""
+    return [
+        response
+        for closure_dict in closure_dicts
+        if (response := serialize_closure(closure_dict)) is not None
+    ]
 
 
 # Short client/proxy cache for map tiles. Closures are user-submitted and
@@ -77,8 +102,11 @@ async def create_closure(
     # Get closure with geometry for response
     closure_dict = service.get_closure_with_geometry(closure.id)
 
-    return ClosureResponse(**closure_dict)
-
+    response = serialize_closure(closure_dict)
+    if response is None:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                            detail="Closure was created but could not be serialized")
+    return response
 
 @router.get(
     "/",
@@ -213,9 +241,7 @@ async def query_closures(
 
     # Convert closures to response format with geometry
     closure_dicts = service.get_closures_with_geometry(closures, validate_openlr=validate_openlr)
-    closure_responses = [
-        ClosureResponse(**closure_dict) for closure_dict in closure_dicts
-    ]
+    closure_responses = serialize_closures(closure_dicts)
 
     # Calculate pagination metadata
     pages = math.ceil(total / size) if total > 0 else 1
@@ -354,7 +380,13 @@ async def get_closure(
 
     try:
         closure_dict = service.get_closure_with_geometry(closure_id)
-        return ClosureResponse(**closure_dict)
+        response = serialize_closure(closure_dict)
+        if response is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Closure with ID {closure_id} not found",
+            )
+        return response
     except NotFoundException:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -403,7 +435,11 @@ async def update_closure(
             service.update_closure, closure_id, closure_data, current_user
         )
         closure_dict = service.get_closure_with_geometry(closure.id)
-        return ClosureResponse(**closure_dict)
+        response = serialize_closure(closure_dict)
+        if response is None:
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                                detail="Closure was updated but could not be serialized")
+        return response
     except NotFoundException:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -522,9 +558,7 @@ async def get_user_closures(
 
     # Convert to response format
     closure_dicts = service.get_closures_with_geometry(closures, validate_openlr=validate_openlr)
-    closure_responses = [
-        ClosureResponse(**closure_dict) for closure_dict in closure_dicts
-    ]
+    closure_responses = serialize_closures(closure_dicts)
 
     pages = math.ceil(total / size) if total > 0 else 1
 
@@ -569,7 +603,11 @@ async def update_closure_status(
         )
 
         closure_dict = service.get_closure_with_geometry(closure.id)
-        return ClosureResponse(**closure_dict)
+        response = serialize_closure(closure_dict)
+        if response is None:
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                                detail="Closure was updated but could not be serialized")
+        return response
     except NotFoundException:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
