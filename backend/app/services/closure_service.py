@@ -692,6 +692,13 @@ class ClosureService:
             .count()
         )
 
+        # Closures scheduled to start in the future
+        upcoming_closures = (
+            self.db.query(Closure)
+            .filter(Closure.start_time > now)
+            .count()
+        )
+
         # Closures by type
         type_stats = (
             self.db.query(Closure.closure_type, func.count(Closure.id))
@@ -749,6 +756,7 @@ class ClosureService:
         return {
             "total_closures": total_closures,
             "valid_closures": valid_closures,
+            "upcoming_closures": upcoming_closures,
             "by_type": by_type,
             "by_status": by_status,
             "avg_duration_hours": avg_duration_hours,
