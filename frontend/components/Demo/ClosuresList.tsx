@@ -251,9 +251,11 @@ const ClosuresList: React.FC<ClosuresListProps> = ({ closures, transportationMod
                                     </div>
 
                                     {/* Description */}
-                                    <h4 className="font-medium text-gray-900 mb-2 text-sm line-clamp-2">
-                                        {closure.description}
-                                    </h4>
+                                    <div className="mb-2 rounded-md border border-gray-300 px-2 py-1.5">
+                                        <h4 className="font-medium text-gray-900 text-sm line-clamp-2 [overflow-wrap:anywhere]" title={closure.description}>
+                                            {closure.description}
+                                        </h4>
+                                    </div>
 
                                     {/* Transportation Mode Effects */}
                                     <div className="flex items-center space-x-3 mb-2 text-xs">
@@ -315,9 +317,9 @@ const ClosuresList: React.FC<ClosuresListProps> = ({ closures, transportationMod
                                         </div>
 
                                         {/* Source */}
-                                        <div className="flex items-center space-x-1">
-                                            <Building2 className="w-3 h-3" />
-                                            <span>{closure.source}</span>
+                                        <div className="flex min-w-0 items-center space-x-1">
+                                            <Building2 className="w-3 h-3 shrink-0" />
+                                            <span className="min-w-0 truncate" title={closure.source}>{closure.source}</span>
                                         </div>
 
                                         {/* Geometry info */}

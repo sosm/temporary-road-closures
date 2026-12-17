@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { PersistedMapView } from "@/components/Map/PersistedMapView";
 import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
+import { escapeHtml } from '@/utils/escape-html';
 
 // Fix for default markers in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -198,14 +199,14 @@ const MapEventHandler: React.FC<{
 
         const marker = L.marker([lat, lng], { icon })
           .bindPopup(`
-          <div class="closure-popup">
+          <div class="closure-popup" style="overflow-wrap:anywhere">
             <div class="flex items-center space-x-2 mb-2">
-              <h3 class="font-semibold text-gray-900">${closure.description}</h3>
+              <h3 class="font-semibold text-gray-900" style="white-space:pre-wrap;min-width:0">${escapeHtml(closure.description)}</h3>
               ${isActive && affectsCurrentMode ? '<span class="text-red-600 font-bold">🚫 BLOCKS</span>' : ''}
               ${isActive && !affectsCurrentMode ? '<span class="text-green-600 font-bold">✓ SAFE</span>' : ''}
             </div>
           </div>
-        `);
+        `, { maxHeight: 300 });
         layers.push(marker);
       } else if (closure.geometry.type === 'LineString') {
         const coordinates = (closure.geometry.coordinates as number[][]).map(([lng, lat]) => [lat, lng] as [number, number]);
@@ -216,12 +217,12 @@ const MapEventHandler: React.FC<{
           dashArray: isActive ? undefined : '5, 5',
           className: className
         }).bindPopup(`
-        <div class="closure-popup">
+        <div class="closure-popup" style="overflow-wrap:anywhere">
           <div class="flex items-center space-x-2 mb-2">
-            <h3 class="font-semibold text-gray-900">${closure.description}</h3>
+            <h3 class="font-semibold text-gray-900" style="white-space:pre-wrap;min-width:0">${escapeHtml(closure.description)}</h3>
           </div>
         </div>
-      `);
+      `, { maxHeight: 300 });
         layers.push(polyline);
       }
       return layers;
