@@ -2,6 +2,7 @@
 import axios from 'axios';
 
 const VALHALLA_API_URL = process.env.NEXT_PUBLIC_VALHALLA_URL || 'https://valhalla1.openstreetmap.de/route';
+const GEOMETRY_ROUTE_URL = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/routing/geometry`;
 
 export interface ValhallaLocation {
     lat: number;
@@ -177,7 +178,7 @@ export class ValhallaAPI {
         this.timeout = timeout;
     }
 
-    async getRoute(request: ValhallaRequest): Promise<ValhallaResponse> {
+    async getRoute(request: ValhallaRequest, signal?: AbortSignal): Promise<ValhallaResponse> {
         try {
             console.log('🗺️ Calling Valhalla API:', this.apiUrl);
             console.log('📍 Request:', JSON.stringify(request, null, 2));
@@ -187,12 +188,14 @@ export class ValhallaAPI {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json'
                 },
-                timeout: this.timeout
+                timeout: this.timeout,
+                signal
             });
 
             console.log('✅ Valhalla response received');
             return response.data;
         } catch (error) {
+            if (axios.isCancel(error)) throw error;
             console.error('❌ Valhalla API error:', error);
             if (axios.isAxiosError(error)) {
                 if (error.code === 'ECONNABORTED') {
@@ -215,7 +218,8 @@ export class ValhallaAPI {
     async getRouteCoordinates(
         locations: ValhallaLocation[],
         costing: 'auto' | 'bicycle' | 'pedestrian' = 'auto',
-        ignoreAccess: boolean = false
+        ignoreAccess: boolean = false,
+        signal?: AbortSignal
     ): Promise<[number, number][]> {
         if (locations.length < 2) {
             throw new Error('At least 2 locations are required for routing');
@@ -238,7 +242,26 @@ export class ValhallaAPI {
             encoded_polyline: true
         };
 
-        const response = await this.getRoute(request);
+        let response: ValhallaResponse;
+        try {
+            const internal = await axios.post<ValhallaResponse>(
+                GEOMETRY_ROUTE_URL,
+                {
+                    locations: locations.map(({ lat, lon }) => ({ lat, lon })),
+                    costing,
+                    ignore_access: ignoreAccess
+                },
+                { timeout: this.timeout, signal }
+            );
+            response = internal.data;
+        } catch (error) {
+            if (signal?.aborted || axios.isCancel(error)) throw error;
+            if (!axios.isAxiosError(error) || ![400, 404].includes(error.response?.status ?? 0)) {
+                throw error;
+            }
+            // Match the closure-aware routing page's existing fallback convention.
+            response = await this.getRoute(request, signal);
+        }
 
         // Decode all polylines and combine coordinates
         const allCoordinates: [number, number][] = [];

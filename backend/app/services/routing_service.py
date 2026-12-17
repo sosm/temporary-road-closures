@@ -77,6 +77,36 @@ def _exclude_polygons_from_closures(
     return polygons
 
 
+async def get_route(body: Dict[str, Any]) -> Dict[str, Any]:
+    """Request a route from the configured internal Valhalla service."""
+    url = f"{settings.VALHALLA_URL.rstrip('/')}/route"
+    try:
+        async with httpx.AsyncClient(
+            timeout=settings.VALHALLA_TIMEOUT_SECONDS
+        ) as client:
+            response = await client.post(url, json=body)
+    except httpx.TimeoutException as exc:
+        logger.warning("Valhalla request timed out: %s", exc)
+        raise RoutingError(504, "Routing request timed out. Please try again.")
+    except httpx.HTTPError as exc:
+        logger.warning("Valhalla request failed: %s", exc)
+        raise RoutingError(503, "Routing service is temporarily unavailable.")
+
+    if response.status_code == 400:
+        logger.info("Valhalla rejected route request: %s", response.text)
+        raise RoutingError(
+            400, "Invalid routing request. Please check your selected points."
+        )
+    if response.status_code == 404:
+        raise RoutingError(404, "No route found between the selected points.")
+    if not 200 <= response.status_code < 300:
+        logger.warning(
+            "Valhalla upstream error %s: %s", response.status_code, response.text
+        )
+        raise RoutingError(502, "Routing service is temporarily unavailable.")
+    return response.json()
+
+
 async def get_route_with_closures(
     start: GeoJSONGeometry,
     end: GeoJSONGeometry,
@@ -101,32 +131,6 @@ async def get_route_with_closures(
     if exclude_polygons:
         body["exclude_polygons"] = exclude_polygons
 
-    url = f"{settings.VALHALLA_URL.rstrip('/')}/route"
-
-    try:
-        async with httpx.AsyncClient(
-            timeout=settings.VALHALLA_TIMEOUT_SECONDS
-        ) as client:
-            response = await client.post(url, json=body)
-    except httpx.TimeoutException as exc:
-        logger.warning("Valhalla request timed out: %s", exc)
-        raise RoutingError(504, "Routing request timed out. Please try again.")
-    except httpx.HTTPError as exc:
-        logger.warning("Valhalla request failed: %s", exc)
-        raise RoutingError(503, "Routing service is temporarily unavailable.")
-
-    if response.status_code == 400:
-        logger.info("Valhalla rejected route request: %s", response.text)
-        raise RoutingError(
-            400, "Invalid routing request. Please check your selected points."
-        )
-    if response.status_code == 404:
-        raise RoutingError(404, "No route found between the selected points.")
-    if response.status_code >= 500:
-        logger.warning(
-            "Valhalla upstream error %s: %s", response.status_code, response.text
-        )
-        raise RoutingError(502, "Routing service is temporarily unavailable.")
-
-    trip = response.json().get("trip", response.json())
+    response = await get_route(body)
+    trip = response.get("trip", response)
     return trip, len(exclude_polygons), closures

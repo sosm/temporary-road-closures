@@ -1,7 +1,7 @@
 // app/closures/page.tsx 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { Toaster } from '@/components/ui/sonner';
@@ -404,7 +404,7 @@ function ClosuresPageContent() {
   };
 
   // Handle route calculation from MapComponent
-  const handleRouteCalculated = (coordinates: [number, number][], stats: any) => {
+  const handleRouteCalculated = useCallback((coordinates: [number, number][], stats: any) => {
     // Only handle route calculation for LineString geometry
     if (geometryType !== 'LineString') return;
 
@@ -427,7 +427,7 @@ function ClosuresPageContent() {
       detail: { coordinates, stats }
     });
     window.dispatchEvent(event);
-  };
+  }, [geometryType]);
 
   // Handle routing state changes
   const handleRoutingStart = () => {

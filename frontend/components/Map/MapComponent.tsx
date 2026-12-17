@@ -11,7 +11,7 @@ import 'leaflet.vectorgrid';
 import { useClosures } from '@/context/ClosuresContext';
 import { Closure, BoundingBox, getDirectionArrowFromCoords, closuresApi, API_BASE_URL } from '@/services/api';
 import { formatTransportMode } from '@/utils/routing-utils';
-import { valhallaAPI } from '@/services/valhallaApi';
+import { useClosureRouting } from '@/hooks/useClosureRouting';
 import { toast } from 'sonner';
 
 // Import the hook (you'll need to create this file in your hooks directory)
@@ -249,109 +249,7 @@ const MapEventHandler: React.FC<{
     // Whether MVT tiles are currently being fetched (drives a small spinner).
     const [tilesLoading, setTilesLoading] = useState(false);
 
-    const [routingState, setRoutingState] = useState<{
-        isRouting: boolean;
-        hasRoute: boolean;
-        routeCoordinates: [number, number][];
-        error?: string;
-    }>({
-        isRouting: false,
-        hasRoute: false,
-        routeCoordinates: []
-    });
-
-    // Helper function to calculate route distance
-    function calculateRouteDistance(coordinates: [number, number][]): number {
-        let distance = 0;
-        for (let i = 0; i < coordinates.length - 1; i++) {
-            const [lat1, lng1] = coordinates[i];
-            const [lat2, lng2] = coordinates[i + 1];
-            distance += calculateHaversineDistance(lat1, lng1, lat2, lng2);
-        }
-        return distance;
-    }
-
-    // Helper function to calculate direct distance between two points
-    function calculateDirectDistance(point1: L.LatLng, point2: L.LatLng): number {
-        return calculateHaversineDistance(point1.lat, point1.lng, point2.lat, point2.lng);
-    }
-
-    // Haversine distance formula
-    function calculateHaversineDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
-        const R = 6371; // Earth's radius in kilometers
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLng = (lng2 - lng1) * Math.PI / 180;
-        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
-    }
-
-    // Handle automatic routing when 2+ points are selected for LineString
-    useEffect(() => {
-        const calculateRoute = async () => {
-            if (geometryType === 'LineString' && selectedPoints.length >= 2 && !routingState.isRouting) {
-                setRoutingState(prev => ({ ...prev, isRouting: true, error: undefined }));
-
-                try {
-                    const routePoints = selectedPoints.map(point => ({
-                        lat: point.lat,
-                        lng: point.lng
-                    }));
-
-                    console.log('🗺️ Calculating route for LineString:', routePoints);
-
-                    const routeCoordinates = await valhallaAPI.getRouteCoordinates(
-                        routePoints.map(p => ({ lat: p.lat, lon: p.lng, type: 'break' as const })),
-                        'auto',
-                        true // ignore access restrictions: we're annotating a closure, not navigating
-                    );
-
-                    const routeStats = {
-                        distance_km: calculateRouteDistance(routeCoordinates),
-                        points_count: routeCoordinates.length,
-                        direct_distance: calculateDirectDistance(selectedPoints[0], selectedPoints[selectedPoints.length - 1])
-                    };
-
-                    setRoutingState({
-                        isRouting: false,
-                        hasRoute: true,
-                        routeCoordinates,
-                        error: undefined
-                    });
-
-                    if (onRouteCalculated) {
-                        onRouteCalculated(routeCoordinates, routeStats);
-                    }
-
-                } catch (error) {
-                    console.error('❌ Routing failed:', error);
-                    const errorMessage = error instanceof Error ? error.message : 'Failed to calculate route';
-
-                    setRoutingState({
-                        isRouting: false,
-                        hasRoute: false,
-                        routeCoordinates: [],
-                        error: errorMessage
-                    });
-
-                    toast.error(`Routing failed: ${errorMessage}`);
-                }
-            } else if (geometryType === 'Point' || selectedPoints.length < 2) {
-                // Clear route when not applicable
-                setRoutingState({
-                    isRouting: false,
-                    hasRoute: false,
-                    routeCoordinates: [],
-                    error: undefined
-                });
-            }
-        };
-
-        const debounceTimer = setTimeout(calculateRoute, 500);
-        return () => clearTimeout(debounceTimer);
-    }, [selectedPoints, onRouteCalculated, geometryType]);
+    const routingState = useClosureRouting(selectedPoints, geometryType, onRouteCalculated);
 
     // Handle map click events with geometry type awareness
     useMapEvents({

@@ -25,6 +25,17 @@ class RoutingMode(str, Enum):
     PEDESTRIAN = "pedestrian"
 
 
+class GeometryRouteLocation(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+class GeometryRouteRequest(BaseModel):
+    locations: List[GeometryRouteLocation] = Field(min_length=2)
+    costing: RoutingMode = RoutingMode.AUTO
+    ignore_access: bool = False
+
+
 class RouteRequest(BaseModel):
     """Request body for ``POST /api/v1/routing/closure-aware``."""
 

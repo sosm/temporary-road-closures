@@ -181,6 +181,48 @@ _ROUTE_BODY = {
     "mode": "auto",
 }
 
+_GEOMETRY_BODY = {
+    "locations": [
+        {"lat": 47.3769, "lon": 8.5417},
+        {"lat": 47.3780, "lon": 8.5450},
+        {"lat": 47.3800, "lon": 8.5500},
+    ],
+    "costing": "auto",
+    "ignore_access": True,
+}
+
+
+@pytest.mark.asyncio
+async def test_geometry_endpoint_forwards_waypoints_and_access_option():
+    with patch(
+        "app.api.routing.get_route",
+        new=AsyncMock(return_value=_VALHALLA_OK),
+    ) as request:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post("/api/v1/routing/geometry", json=_GEOMETRY_BODY)
+
+    assert resp.status_code == 200
+    assert resp.json() == _VALHALLA_OK
+    body = request.await_args.args[0]
+    assert body["locations"] == [
+        dict(point, type="break") for point in _GEOMETRY_BODY["locations"]
+    ]
+    assert body["costing_options"] == {"auto": {"ignore_access": True}}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [400, 404, 503, 504])
+async def test_geometry_endpoint_preserves_routing_errors(status):
+    with patch(
+        "app.api.routing.get_route",
+        new=AsyncMock(side_effect=RoutingError(status, "routing failed")),
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post("/api/v1/routing/geometry", json=_GEOMETRY_BODY)
+    assert resp.status_code == status
+
 
 async def _post_route():
     transport = ASGITransport(app=app)

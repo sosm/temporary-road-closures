@@ -14,14 +14,39 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user_optional
 from app.core.database import get_db
 from app.models.user import User
-from app.schemas.routing import RouteRequest, RouteResponse
+from app.schemas.routing import GeometryRouteRequest, RouteRequest, RouteResponse
 from app.services.closure_service import ClosureService
-from app.services.routing_service import RoutingError, get_route_with_closures
+from app.services.routing_service import (
+    RoutingError,
+    get_route_with_closures,
+    get_route,
+)
 from app.services.spatial_service import SpatialService
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+@router.post("/geometry", summary="Route closure geometry")
+async def geometry_route(request: GeometryRouteRequest):
+    """Route selected points without excluding existing closures."""
+    mode = request.costing.value
+    body = {
+        "locations": [
+            {"lat": point.lat, "lon": point.lon, "type": "break"}
+            for point in request.locations
+        ],
+        "costing": mode,
+        "directions_options": {"units": "kilometers", "format": "json"},
+        "encoded_polyline": True,
+    }
+    if request.ignore_access:
+        body["costing_options"] = {mode: {"ignore_access": True}}
+    try:
+        return await get_route(body)
+    except RoutingError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
 @router.post(

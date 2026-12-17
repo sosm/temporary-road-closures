@@ -244,9 +244,7 @@ const ClosureForm: React.FC<ClosureFormProps> = ({
 
     // Clear route info when geometry type or selected points change
     useEffect(() => {
-        if (watchedGeometryType === 'Point' || selectedPoints.length < 2) {
-            setRouteInfo(null);
-        }
+        setRouteInfo(null);
     }, [selectedPoints, watchedGeometryType]);
 
     // Watch for geometry type changes and notify parent

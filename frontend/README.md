@@ -409,7 +409,10 @@ Component → Service Layer → API Client → Backend/Mock
 
 1. **Point Selection**: User clicks on map to define waypoints
 2. **Geometry Detection**: Distinguish between Point and LineString
-3. **Valhalla Call**: Automatic routing for 2+ points
+3. **Valhalla Call**: Automatic routing for 2+ points through the backend's
+   internal Valhalla. As in closure-aware routing, internal 400/404 responses
+   trigger a fallback to the public provider; these responses are not a
+   definitive coverage check. Timeouts and service errors do not fall back.
 4. **Route Processing**: Decode polyline and calculate statistics
 5. **Closure Submission**: Use routed coordinates for accurate closures
 
@@ -420,7 +423,7 @@ Component → Service Layer → API Client → Backend/Mock
 | Variable                    | Description               | Default                                    | Required |
 | --------------------------- | ------------------------- | ------------------------------------------ | -------- |
 | `NEXT_PUBLIC_API_URL`       | Backend FastAPI URL       | `http://localhost:8000`                    | Yes      |
-| `NEXT_PUBLIC_VALHALLA_URL`  | Valhalla routing service  | `https://valhalla1.openstreetmap.de/route` | No       |
+| `NEXT_PUBLIC_VALHALLA_URL`  | Browser-accessible Valhalla service and geometry routing fallback | `https://valhalla1.openstreetmap.de/route` | No |
 | `NEXT_PUBLIC_ROUTING_COVERAGE` | Routing coverage label | Unset (links to the user guide) | No |
 | `NEXT_PUBLIC_USE_MOCK_API`  | Force mock API usage      | `false`                                    | No       |
 | `NEXT_PUBLIC_DEBUG_ROUTING` | Enable routing debug logs | `false`                                    | No       |
@@ -430,6 +433,9 @@ user guide. It is embedded in the frontend at build time, so rebuild the fronten
 after changing it. The production deployment script reads it from `.env.prod`;
 when invoking Compose directly, pass `--env-file .env.prod`. The local Compose
 build reads it from the shell or Compose `.env` file.
+`NEXT_PUBLIC_VALHALLA_URL` is also embedded at frontend build time. It must be
+reachable from the browser, not a Docker-internal hostname.
+The backend's `VALHALLA_URL` selects the internal service used for geometry routing.
 
 ### Next.js Configuration
 
