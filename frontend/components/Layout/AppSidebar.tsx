@@ -11,6 +11,7 @@ import {
   LogIn,
   Info,
   ShieldCheck,
+  FileText,
   Bell,
   TriangleAlert,
   Construction
@@ -60,6 +61,11 @@ const navItems = [
     title: 'Privacy Policy',
     url: '/privacy',
     icon: ShieldCheck,
+  },
+  {
+    title: 'Terms of Use',
+    url: '/terms-of-use',
+    icon: FileText,
   },
   {
     title: 'Data Licence',

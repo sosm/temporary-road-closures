@@ -298,10 +298,6 @@ function LoginContent() {
                         </div>
                     </CardContent>
                 </Card>
-
-                <p className="mt-6 text-center text-xs text-muted-foreground">
-                    🔒 Your credentials are securely transmitted and stored
-                </p>
             </div>
         </div>
     );

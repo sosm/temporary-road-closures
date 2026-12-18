@@ -412,8 +412,10 @@ function RegisterContent() {
                 </Card>
 
                 <p className="mt-6 text-center text-xs text-muted-foreground">
-                    By creating an account, you agree to contribute to the OpenStreetMap community.<br />
-                    🔒 Your data is securely encrypted and protected
+                    By creating an account, you agree to our{' '}
+                    <Link href="/terms-of-use" className="text-blue-600 hover:underline">Terms of Use</Link>
+                    {' '}and acknowledge our{' '}
+                    <Link href="/privacy" className="text-blue-600 hover:underline">Privacy Policy</Link>.<br />
                 </p>
             </div>
         </div>

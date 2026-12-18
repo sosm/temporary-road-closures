@@ -96,6 +96,9 @@ export function MobileNav() {
                       <Link href="/privacy" className="w-full px-2 py-1.5 text-sm text-gray-700">
                         Privacy Policy
                       </Link>
+                      <Link href="/terms-of-use" className="w-full px-2 py-1.5 text-sm text-gray-700">
+                        Terms of Use
+                      </Link>
                     </div>
                   ) : (
                     <div className="p-1 space-y-2">
@@ -107,6 +110,9 @@ export function MobileNav() {
                       </Link>
                       <Link href="/privacy" className="block px-2 py-1.5 text-center text-sm text-gray-700">
                         Privacy Policy
+                      </Link>
+                      <Link href="/terms-of-use" className="block px-2 py-1.5 text-center text-sm text-gray-700">
+                        Terms of Use
                       </Link>
                     </div>
                   )}

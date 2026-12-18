@@ -22,6 +22,13 @@ const privacyDocs = defineDocs({
   },
 });
 
+const termsOfUseDocs = defineDocs({
+  dir: "../docs",
+  docs: {
+    files: ["terms-of-use.md"],
+  },
+});
+
 export const userGuideSource = loader({
   baseUrl: "/docs",
   source: userGuideDocs.toFumadocsSource(),
@@ -47,6 +54,15 @@ export const dataLicenceSource = loader({
   source: dataLicenceDocs.toFumadocsSource(),
   slugs(file, next) {
     if (file.path === "data-licence.md") return [];
+    return next();
+  },
+});
+
+export const termsOfUseSource = loader({
+  baseUrl: "/terms-of-use",
+  source: termsOfUseDocs.toFumadocsSource(),
+  slugs(file, next) {
+    if (file.path === "terms-of-use.md") return [];
     return next();
   },
 });
