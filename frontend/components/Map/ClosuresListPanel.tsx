@@ -144,11 +144,6 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                     <h2 className={cn("font-bold tracking-tight text-foreground", isMobile ? "text-lg" : "text-xl")}>
                         Road Closures
                     </h2>
-                    <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="font-mono text-[10px] py-0 rounded-full px-2">
-                            TOTAL {closures.length} IN VIEW
-                        </Badge>
-                    </div>
                 </div>
 
                 {isAuthenticated && isMobile && (
@@ -177,7 +172,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                 </Button>
             )}
 
-            {/* Status Summary Grid - Restored Information */}
+	    {!bboxTooLarge && (
             <div className="grid grid-cols-3 gap-2">
                 <div className="flex flex-col items-center justify-center p-2 rounded-md bg-destructive/10 border border-destructive/20 transition-all hover:bg-destructive/20">
                     <span className="text-base font-bold text-destructive leading-none">{activeClosures}</span>
@@ -192,6 +187,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                     <span className="text-[9px] font-bold uppercase text-muted-foreground mt-1 tracking-tighter">Expired</span>
                 </div>
             </div>
+	    )}
         </div>
     );
 
@@ -199,20 +195,22 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
     const renderClosuresList = () => (
         <div className={cn("flex-1 min-h-0 overflow-x-hidden scrollbar-thin", !isMobile && "overflow-y-auto")}>
             <div className="px-4 py-2">
-                <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-                    <input
-                        type="checkbox"
-                        checked={showExpired}
-                        onChange={event => setShowExpired(event.target.checked)}
-                        className="h-4 w-4 rounded border-border accent-primary"
-                    />
-                    <span>Show expired closures</span>
-                    {expiredClosures > 0 && (
-                        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold">
-                            {expiredClosures}
-                        </span>
-                    )}
-                </label>
+	        {!bboxTooLarge && (
+                    <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                        <input
+                            type="checkbox"
+                            checked={showExpired}
+                            onChange={event => setShowExpired(event.target.checked)}
+                            className="h-4 w-4 rounded border-border accent-primary"
+                        />
+                        <span>Show expired closures</span>
+                        {expiredClosures > 0 && (
+                            <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold">
+                                {expiredClosures}
+                            </span>
+                        )}
+                    </label>
+		)}
 
                 {loading ? (
                     <div className="space-y-3 py-4">
