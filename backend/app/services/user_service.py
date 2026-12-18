@@ -3,6 +3,7 @@ User service for managing user accounts and authentication.
 """
 
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from typing import Optional, Dict, Any
 from datetime import datetime, timedelta, timezone
 
@@ -48,7 +49,7 @@ class UserService:
             ValidationException: If data is invalid
         """
         # Check if username already exists
-        if User.get_by_username(self.db, user_data.username):
+        if User.get_by_username_case_insensitive(self.db, user_data.username):
             raise ConflictException(f"Username '{user_data.username}' already exists")
 
         # Check if email already exists
@@ -76,6 +77,15 @@ class UserService:
 
             return user
 
+        except IntegrityError:
+            self.db.rollback()
+            if User.get_by_username_case_insensitive(self.db, user_data.username):
+                raise ConflictException(
+                    f"Username '{user_data.username}' already exists"
+                )
+            if User.get_by_email(self.db, user_data.email):
+                raise ConflictException(f"Email '{user_data.email}' already exists")
+            raise
         except Exception as e:
             self.db.rollback()
             raise ValidationException(f"Failed to create user: {str(e)}")
@@ -197,9 +207,8 @@ class UserService:
                 return user
 
         # Create new user from OAuth data
-        username = self._generate_unique_username(oauth_user)
-
-        try:
+        for attempt in range(5):
+            username = self._generate_unique_username(oauth_user)
             user = User(
                 username=username,
                 email=oauth_user.email,  # Can be None for some OAuth providers
@@ -213,15 +222,24 @@ class UserService:
                 is_verified=True if oauth_user.email else False,  # Only verify if email provided
             )
 
-            self.db.add(user)
-            self.db.commit()
-            self.db.refresh(user)
-
-            return user
-
-        except Exception as e:
-            self.db.rollback()
-            raise ValidationException(f"Failed to create OAuth user: {str(e)}")
+            try:
+                self.db.add(user)
+                self.db.commit()
+                self.db.refresh(user)
+                return user
+            except IntegrityError as e:
+                self.db.rollback()
+                constraint = getattr(
+                    getattr(e.orig, "diag", None), "constraint_name", None
+                )
+                if constraint not in (
+                    "uq_users_username_lower",
+                    "ix_users_username",
+                ) or attempt == 4:
+                    raise
+            except Exception as e:
+                self.db.rollback()
+                raise ValidationException(f"Failed to create OAuth user: {str(e)}")
 
     def update_user(self, user_id: int, user_data: UserUpdate) -> User:
         """
@@ -490,7 +508,7 @@ class UserService:
         username = base_username
         counter = 1
 
-        while User.get_by_username(self.db, username):
+        while User.get_by_username_case_insensitive(self.db, username):
             username = f"{base_username}_{counter}"
             counter += 1
 

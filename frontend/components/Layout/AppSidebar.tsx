@@ -224,7 +224,7 @@ export function AppSidebar() {
                 <DropdownMenuContent align="start" side="top" sideOffset={8} className="w-[200px] p-2">
                   <div className="px-2 py-2 border-b border-gray-100 mb-1">
                     <p className="text-xs font-bold text-gray-900 truncate">{user?.full_name}</p>
-                    <p className="text-[10px] text-gray-500 truncate lowercase">@{user?.username}</p>
+                    <p className="text-[10px] text-gray-500 truncate">@{user?.username}</p>
                   </div>
                   <DropdownMenuItem disabled className="rounded-md opacity-50 cursor-not-allowed">
                     <User className="mr-2 h-4 w-4" />

@@ -39,6 +39,7 @@ function RegisterContent() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [passwordFocused, setPasswordFocused] = useState(false);
+    const [usernameFiltered, setUsernameFiltered] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
     const redirectTo = searchParams.get('redirect') || '/';
@@ -49,6 +50,7 @@ function RegisterContent() {
         formState: { errors },
         watch,
         setError,
+        setValue,
         clearErrors,
     } = useForm<RegisterFormData>();
 
@@ -82,6 +84,7 @@ function RegisterContent() {
     }, [isAuthenticated, router, redirectTo]);
 
     const onSubmit = async (data: RegisterFormData) => {
+        let loadingToast: string | number | undefined;
         try {
             clearErrors();
             if (!allRequirementsMet) {
@@ -89,13 +92,19 @@ function RegisterContent() {
                 toast.error('Please ensure your password meets all requirements', { icon: '🔒', duration: 4000 });
                 return;
             }
-            const loadingToast = toast.loading('Creating your account...');
+            loadingToast = toast.loading('Creating your account...');
             await registerUser({ username: data.username, email: data.email, full_name: data.full_name, password: data.password });
             toast.dismiss(loadingToast);
+            loadingToast = undefined;
             toast.success('🎉 Account created successfully!', { duration: 3000 });
             const loginToast = toast.loading('Logging you in automatically...');
-            await login(data.username, data.password);
-            toast.dismiss(loginToast);
+            try {
+                await login(data.username, data.password);
+            } catch {
+                toast.error('Account created, but automatic login failed. Please log in manually.', { duration: 5000 });
+            } finally {
+                toast.dismiss(loginToast);
+            }
         } catch (error: any) {
             const errorMessage = error?.message || 'Registration failed';
             const statusCode = error?.response?.status || error?.status || 0;
@@ -117,6 +126,8 @@ function RegisterContent() {
             } else {
                 toast.error(errorMessage || 'Registration failed. Please try again.', { icon: '❌', duration: 4000 });
             }
+        } finally {
+            if (loadingToast !== undefined) toast.dismiss(loadingToast);
         }
     };
 
@@ -200,19 +211,33 @@ function RegisterContent() {
                                     <User className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
                                     <Input id="username" type="text" autoComplete="username" placeholder="Choose a unique username"
                                         className={inputClass(!!errors.username)}
+                                        maxLength={30}
+                                        aria-describedby="username-requirements"
                                         {...register('username', {
                                             required: 'Username is required',
                                             minLength: { value: 3, message: 'At least 3 characters' },
                                             maxLength: { value: 30, message: 'Max 30 characters' },
-                                            pattern: { value: /^[a-zA-Z0-9_]+$/, message: 'Letters, numbers, and underscores only' },
-                                            onChange: () => clearErrors('username')
+                                            pattern: { value: /^[a-zA-Z0-9_-]+$/, message: 'Letters, numbers, hyphens, and underscores only' },
+                                            onChange: (event) => {
+                                                const value = event.target.value as string;
+                                                const filtered = value.replace(/[^a-zA-Z0-9_-]/g, '');
+                                                setUsernameFiltered(filtered !== value);
+                                                if (filtered !== value) {
+                                                    setValue('username', filtered, { shouldDirty: true });
+                                                }
+                                                clearErrors('username');
+                                            }
                                         })} />
                                 </div>
+                                <p id="username-requirements" aria-live="polite" className={`text-xs ${usernameFiltered ? 'text-red-600' : 'text-gray-500'}`}>
+                                    {usernameFiltered ? 'Unsupported characters removed. ' : ''}
+                                    Use 3–30 ASCII letters, numbers, hyphens, or underscores; no spaces.
+                                </p>
                                 {errors.username ? (
                                     <p className="flex items-center gap-1 text-xs text-red-600 font-medium">
                                         <XCircle className="w-3.5 h-3.5" />{errors.username.message}
                                     </p>
-                                ) : username && username.length >= 3 && (
+                                ) : !usernameFiltered && username && username.length >= 3 && (
                                     <p className="flex items-center gap-1 text-xs text-green-600 font-medium">
                                         <CheckCircle className="w-3.5 h-3.5" />Username format is valid
                                     </p>
@@ -336,7 +361,7 @@ function RegisterContent() {
                                 <AlertTitle>Important</AlertTitle>
                                 <AlertDescription>
                                     <ul className="text-xs space-y-1 list-disc list-inside mt-1 text-blue-700">
-                                        <li>Choose a unique username (cannot be changed later)</li>
+                                        <li>Usernames are case-sensitive for login and must be unique ignoring case (cannot be changed later)</li>
                                         <li>Use a valid email for account recovery</li>
                                         <li>Keep your password secure</li>
                                     </ul>
