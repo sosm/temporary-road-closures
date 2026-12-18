@@ -17,6 +17,7 @@ const Footer: React.FC = () => {
         { href: '/closures', label: 'View Closures' },
         { href: '/docs', label: 'Documentation', external: true },
         { href: '/privacy', label: 'Privacy Policy' },
+        { href: '/terms-of-use', label: 'Terms of Use' },
 	{ href: '/data-licence', label: 'Data Licence' },
         { href: 'https://github.com/sosm/temporary-road-closures', label: 'GitHub Repository', external: true }
     ];
