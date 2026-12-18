@@ -40,7 +40,8 @@ api.interceptors.response.use(
             backendAvailable = false;
             window.dispatchEvent(new CustomEvent('backend:availability-changed'));
         }
-        if (error.response?.status === 401) {
+        const isCredentialsRequest = /^\/api\/v1\/auth\/(?:login(?:-json)?|register)(?:\?|$)/.test(error.config?.url || '');
+        if (error.response?.status === 401 && !isCredentialsRequest) {
             console.error('🚫 401 Unauthorized - Token may be expired');
             // Clear invalid token
             if (typeof window !== 'undefined') {

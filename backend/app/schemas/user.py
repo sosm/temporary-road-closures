@@ -23,7 +23,7 @@ class UserBase(BaseModel):
             raise ValueError(
                 "Username can only contain letters, numbers, hyphens, and underscores"
             )
-        return v.lower()
+        return v
 
 
 class UserCreate(BaseModel):
@@ -42,7 +42,7 @@ class UserCreate(BaseModel):
             raise ValueError(
                 "Username can only contain letters, numbers, hyphens, and underscores"
             )
-        return v.lower()
+        return v
 
     @field_validator("password")
     @classmethod

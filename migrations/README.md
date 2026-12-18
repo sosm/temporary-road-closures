@@ -28,6 +28,23 @@ docker exec -i osm-closures-db psql -U postgres -d osm_closures < migrations/001
 
 ## Migration History
 
+### 007_unique_username_ignoring_case.sql
+
+Enforces username uniqueness ignoring case, while preserving case-sensitive
+login. Apply before deploying the updated application: `create_all` does not
+add this index to existing tables. The migration fails if existing usernames
+differ only by case; identify and resolve such conflicts with affected users
+before retrying:
+
+```sql
+SELECT lower(username COLLATE "C"), array_agg(username ORDER BY username)
+FROM users GROUP BY lower(username COLLATE "C") HAVING count(*) > 1;
+```
+
+The index uses the C collation so ASCII username comparisons are independent
+of database locale. Existing lowercased usernames remain unchanged. Rollback removes the index;
+only do so after reverting the application.
+
 ### 006_add_closure_votes.sql
 
 Creates the `closure_votes` table: one up (+1) or down (-1) vote per user per

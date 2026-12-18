@@ -83,7 +83,7 @@ export function MobileNav() {
                     <div className="flex flex-col">
                       <div className="px-2 py-2 border-b border-gray-100 mb-1">
                         <p className="text-xs font-bold text-gray-900 truncate">{user?.full_name}</p>
-                        <p className="text-[10px] text-gray-500 truncate lowercase">@{user?.username}</p>
+                        <p className="text-[10px] text-gray-500 truncate">@{user?.username}</p>
                       </div>
                       <button disabled className="w-full flex items-center px-2 py-1.5 rounded-md text-sm text-gray-400 opacity-50 cursor-not-allowed">
                         <User className="mr-2 h-4 w-4" />

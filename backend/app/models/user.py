@@ -11,10 +11,12 @@ from sqlalchemy import (
     CheckConstraint,
     Column,
     DateTime,
+    Index,
     Integer,
     String,
     Text,
     func,
+    literal,
 )
 from sqlalchemy.orm import Session, relationship
 
@@ -138,6 +140,7 @@ class User(BaseModel):
 
     # Table constraints
     __table_args__ = (
+        Index("uq_users_username_lower", func.lower(username.collate("C")), unique=True),
         CheckConstraint(
             "login_attempts >= 0 AND login_attempts <= 10",
             name="ck_users_login_attempts",
@@ -351,6 +354,20 @@ class User(BaseModel):
             User or None: Found user or None
         """
         return db.query(cls).filter(cls.username == username).first()
+
+    @classmethod
+    def get_by_username_case_insensitive(
+        cls, db: Session, username: str
+    ) -> Optional["User"]:
+        """Find a username for uniqueness checks, not authentication."""
+        return (
+            db.query(cls)
+            .filter(
+                func.lower(cls.username.collate("C"))
+                == func.lower(literal(username).collate("C"))
+            )
+            .first()
+        )
 
     @classmethod
     def get_by_email(cls, db: Session, email: str) -> Optional["User"]:
