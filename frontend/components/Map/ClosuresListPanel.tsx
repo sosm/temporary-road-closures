@@ -116,15 +116,18 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
     const activeClosures = closures.filter(c => getClosureStatus(c) === 'active').length;
     const upcomingClosures = closures.filter(c => getClosureStatus(c) === 'upcoming').length;
     const expiredClosures = closures.filter(c => getClosureStatus(c) === 'expired').length;
+    const closureStatusPriority = { active: 0, upcoming: 1, expired: 2 };
 
     const displayedClosures = [...closures]
         .filter(closure =>
             showExpired || getClosureStatus(closure) !== 'expired'
         )
         .sort((a, b) => {
-            const startDifference =
-                Date.parse(b.start_time) - Date.parse(a.start_time);
+            const statusDifference =
+                closureStatusPriority[getClosureStatus(a)] - closureStatusPriority[getClosureStatus(b)];
+            if (statusDifference !== 0) return statusDifference;
 
+            const startDifference = Date.parse(b.start_time) - Date.parse(a.start_time);
             return startDifference !== 0
                 ? startDifference
                 : b.id - a.id;
