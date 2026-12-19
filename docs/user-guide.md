@@ -56,6 +56,23 @@ Routing considers both the report’s transport mode and its closure type when
 deciding whether that report affects a route. The mode setting alone does not
 make every closure type affect every route.
 
+**Closure status:**
+
+The status set on a report is separate from its start and end times:
+
+- **Active** means the report is confirmed. The list shows it as **Upcoming**
+  before its start time, **Active** during its date range, and **Expired**
+  after its end time. If you have surveyed the site or otherwise know that it
+  will happen, this is the status to use. 
+- **Planned** means the closure's details are not yet confirmed. It remains
+  planned when its start date passes; edit the report and change its status to
+  **Active** when it is confirmed.
+- **Cancelled** means the closure will not take place or has been called off;
+  **Expired** means it has ended.
+
+Planned and cancelled closures are not shown on the active-closures map layer, even if their
+start date has passed.
+
 ### 2. Set location and timing
 
 Use the map’s point-selection mode to choose the closure location:

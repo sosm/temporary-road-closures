@@ -33,7 +33,12 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
     const [showExpired, setShowExpired] = React.useState(false);
     const [sheetVersion, setSheetVersion] = React.useState(0);
 
-    const getClosureStatus = (closure: Closure): 'active' | 'upcoming' | 'expired' => {
+    type ListStatus = 'active' | 'upcoming' | 'planned' | 'expired';
+
+    const getClosureStatus = (closure: Closure): ListStatus => {
+        if (closure.status === 'planned') return 'planned';
+        if (closure.status === 'expired') return 'expired';
+
         const now = new Date();
         const startTime = new Date(closure.start_time);
         const endTime = new Date(closure.end_time);
@@ -115,8 +120,11 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
 
     const activeClosures = closures.filter(c => getClosureStatus(c) === 'active').length;
     const upcomingClosures = closures.filter(c => getClosureStatus(c) === 'upcoming').length;
+    const plannedClosures = closures.filter(c => getClosureStatus(c) === 'planned').length;
     const expiredClosures = closures.filter(c => getClosureStatus(c) === 'expired').length;
-    const closureStatusPriority = { active: 0, upcoming: 1, expired: 2 };
+    const closureStatusPriority: Record<ListStatus, number> = {
+        active: 0, upcoming: 1, planned: 2, expired: 3,
+    };
 
     const displayedClosures = [...closures]
         .filter(closure =>
@@ -176,7 +184,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
             )}
 
 	    {!bboxTooLarge && (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div className="flex flex-col items-center justify-center p-2 rounded-md bg-destructive/10 border border-destructive/20 transition-all hover:bg-destructive/20">
                     <span className="text-base font-bold text-destructive leading-none">{activeClosures}</span>
                     <span className="text-[9px] font-bold uppercase text-destructive/70 mt-1 tracking-tighter">Active</span>
@@ -184,6 +192,10 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                 <div className="flex flex-col items-center justify-center p-2 rounded-md bg-amber-500/10 border border-amber-500/20 transition-all hover:bg-amber-500/20">
                     <span className="text-base font-bold text-amber-600 leading-none">{upcomingClosures}</span>
                     <span className="text-[9px] font-bold uppercase text-amber-600/70 mt-1 tracking-tighter">Soon</span>
+                </div>
+                <div className="flex flex-col items-center justify-center p-2 rounded-md bg-violet-500/10 border border-violet-500/20 transition-all hover:bg-violet-500/20">
+                    <span className="text-base font-bold text-violet-600 leading-none">{plannedClosures}</span>
+                    <span className="text-[9px] font-bold uppercase text-violet-600/70 mt-1 tracking-tighter">Planned</span>
                 </div>
                 <div className="flex flex-col items-center justify-center p-2 rounded-md bg-muted border border-border transition-all hover:bg-muted/80">
                     <span className="text-base font-bold text-muted-foreground leading-none">{expiredClosures}</span>
@@ -258,7 +270,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                 ) : displayedClosures.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
                         <p className="font-bold text-muted-foreground">
-                            No active or upcoming closures
+                            No active, upcoming, or planned closures
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground/60">
                             Enable “Show expired closures” to include older entries.
@@ -292,7 +304,7 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                             <div className="flex items-start justify-between mb-3">
                                                 <Badge 
                                                     variant={status === 'active' ? 'destructive' : status === 'upcoming' ? 'secondary' : 'outline'}
-                                                    className={`uppercase tracking-tighter text-[10px] font-bold ${status === 'upcoming' ? 'bg-amber-500 text-white hover:bg-amber-600 border-none' : ''}`}
+                                                    className={`uppercase tracking-tighter text-[10px] font-bold ${status === 'upcoming' ? 'bg-amber-500 text-white hover:bg-amber-600 border-none' : status === 'planned' ? 'bg-violet-500 text-white hover:bg-violet-600 border-none' : ''}`}
                                                 >
                                                     {status}
                                                 </Badge>
