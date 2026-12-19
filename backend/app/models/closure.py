@@ -317,11 +317,6 @@ class Closure(BaseModel):
             self.status = ClosureStatus.EXPIRED
             return True
 
-        # Check if planned closure should be active
-        if self.start_time <= now and self.status == ClosureStatus.PLANNED:
-            self.status = ClosureStatus.ACTIVE
-            return True
-
         return False
 
     def get_geojson(self) -> Dict[str, Any]:
