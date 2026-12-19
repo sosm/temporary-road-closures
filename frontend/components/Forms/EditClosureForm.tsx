@@ -52,10 +52,10 @@ const CONFIDENCE_LEVELS = [
 ];
 
 const STATUS_OPTIONS = [
-    { value: 'active', label: 'Active', description: 'Currently in effect' },
-    { value: 'cancelled', label: 'Cancelled', description: 'Not currently active' },
-    { value: 'expired', label: 'Expired', description: 'No longer valid' },
-    { value: 'planned', label: 'Planned', description: 'Scheduled for future' },
+    { value: 'active', label: 'Active', description: 'Confirmed; in effect during the date range' },
+    { value: 'cancelled', label: 'Cancelled', description: 'Will not take place, or has been called off' },
+    { value: 'expired', label: 'Expired', description: 'Has ended; kept for reference' },
+    { value: 'planned', label: 'Planned', description: 'Details may still change, update the status when confirmed.', },
 ];
 
 const EditClosureForm: React.FC<EditClosureFormProps> = ({
