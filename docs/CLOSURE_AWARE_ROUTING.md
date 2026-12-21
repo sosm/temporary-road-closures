@@ -31,6 +31,7 @@ authenticated ones.
 | `start` | GeoJSON `Point` | yes      | Origin, `[lon, lat]` (WGS84). |
 | `end`   | GeoJSON `Point` | yes      | Destination, `[lon, lat]` (WGS84). |
 | `mode`  | string          | no       | `auto` \| `bicycle` \| `pedestrian`. Defaults to `auto`. Maps to the Valhalla costing model. |
+| `at`    | ISO 8601 time   | no       | Time to route at: closures active at this time are avoided. Defaults to now. A time without an offset is treated as UTC. Use it to test a planned or future closure. |
 
 > **Coordinate order:** GeoJSON is **longitude-first** (`[lon, lat]`). The
 > endpoint swaps these into Valhalla's `{lat, lon}` location format internally.
@@ -146,7 +147,9 @@ than failing the whole route.
   [user guide](user-guide.md#explore-a-closure-aware-route) for current coverage.
 - **No real-time traffic.** Routing considers only active closures, not live
   traffic, congestion, or travel-time conditions.
-- **Active, mode-relevant closures only.** Closures that are not currently
-  active, or that do not affect the requested `mode`, are not avoided.
+- **Active, mode-relevant closures only.** Closures that are not active at the
+  routing time (`at`, default now), or that do not affect the requested `mode`,
+  are not avoided. Closures with status *Planned* or *Cancelled* are never
+  avoided, whatever the time.
 - **`start` and `end` must be GeoJSON Points.** Other geometry types are
   rejected by request validation.

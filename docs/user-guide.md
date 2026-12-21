@@ -110,6 +110,11 @@ The map displays the direct route as a gray dashed line and the closure-aware
 route as a blue line. Review the routes and the closures listed in the sidebar
 before travelling.
 
+Routes avoid closures that are active now. To check a route at another time,
+for example to test a future closure, set **Departure Time** and calculate the
+route again; select **Now** to go back to the current time. The **Test routing**
+button in a closure's map popup opens routing with a time during that closure.
+
 ### Map legend
 
 - **Red closures:** active and affect the selected travel mode.

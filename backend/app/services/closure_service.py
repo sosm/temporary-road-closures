@@ -1238,7 +1238,10 @@ class ClosureService:
         return self._can_edit_closure(closure, user)
 
     def get_active_closures_for_mode(
-        self, routing_mode: RoutingMode, bbox: Optional[str] = None
+        self,
+        routing_mode: RoutingMode,
+        bbox: Optional[str] = None,
+        at: Optional[datetime] = None,
     ) -> List[Dict[str, Any]]:
         """
         Active closures that affect routing for the given mode, with geometry.
@@ -1250,17 +1253,18 @@ class ClosureService:
         Args:
         routing_mode: Routing mode ("auto" | "bicycle" | "pedestrian").
         bbox: Optional "min_lon,min_lat,max_lon,max_lat" spatial filter.
+        at: Time to check the closure window against; defaults to now.
 
         Returns:
         list of full ``ClosureResponse``-shaped dicts (with GeoJSON ``geometry``)
         for affected closures, as produced by ``get_closures_with_geometry``.
         """
-        now = datetime.now(timezone.utc)
+        when = at or datetime.now(timezone.utc)
 
         query = self.db.query(Closure).filter(
             Closure.status == ClosureStatus.ACTIVE,
-            Closure.start_time <= now,
-            or_(Closure.end_time.is_(None), Closure.end_time > now),
+            Closure.start_time <= when,
+            or_(Closure.end_time.is_(None), Closure.end_time > when),
         )
 
         # Only filter by bbox when one is provided.
