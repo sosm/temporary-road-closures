@@ -113,7 +113,9 @@ before travelling.
 Routes avoid closures that are active now. To check a route at another time,
 for example to test a future closure, set **Departure Time** and calculate the
 route again; select **Now** to go back to the current time. The **Test routing**
-button in a closure's map popup opens routing with a time during that closure.
+button, in a closure's map popup or on a selected closure in the closures list,
+opens routing with a time during that closure. Upcoming closures are only shown
+in the list, not on the map.
 
 ### Map legend
 
