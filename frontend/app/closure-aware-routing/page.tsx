@@ -18,7 +18,9 @@ import LocationIndicator from '@/components/Layout/LocationIndicator';
 import DemoControlPanel from '@/components/Demo/DemoControlPanel';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MobileResponsiveStack } from '@/components/Layout/MobileResponsiveStack';
-import { doesClosureAffectMode, TransportationMode } from '@/utils/routing-utils';
+import { doesClosureAffectMode, type TransportationMode } from '@/utils/routing-utils';
+import type { RoutePoint } from '@/services/valhallaApi';
+import { calculateValhallaRoute, toCalculatedRoute, type CalculatedRoute } from '@/services/comparisonRouting';
 
 // Dynamically import map to avoid SSR issues
 const RoutingMapComponent = dynamic(
@@ -35,20 +37,6 @@ const RoutingMapComponent = dynamic(
         )
     }
 );
-
-interface RoutePoint {
-    lat: number;
-    lng: number;
-    address?: string;
-}
-
-interface CalculatedRoute {
-    coordinates: [number, number][];
-    distance: number;
-    duration: number;
-    avoidedClosures: number;
-    excludedPoints: [number, number][];
-}
 
 const ClosureAwareRoutingPage: React.FC = () => {
     const [sourcePoint, setSourcePoint] = useState<RoutePoint | null>(null);
@@ -112,77 +100,6 @@ const ClosureAwareRoutingPage: React.FC = () => {
         }
     }, []);
 
-    // Calculate a route via Valhalla directly, optionally excluding closure points.
-    const calculateValhallaRoute = useCallback(async (
-        source: RoutePoint,
-        destination: RoutePoint,
-        mode: TransportationMode,
-        excludeLocations: [number, number][] = []
-    ): Promise<CalculatedRoute> => {
-        const valhallaRequest = {
-            locations: [
-                { lat: source.lat, lon: source.lng, type: 'break' as const },
-                { lat: destination.lat, lon: destination.lng, type: 'break' as const }
-            ],
-            costing: mode,
-            directions_options: {
-                units: 'kilometers' as const,
-                format: 'json' as const
-            },
-            // Valhalla caps exclude_locations at 50; keep within limit.
-            ...(excludeLocations.length > 0 && {
-                exclude_locations: excludeLocations.map(([lat, lng]) => ({ lat, lon: lng })).slice(0, 49)
-            }),
-        };
-
-        try {
-            const response = await fetch(
-                process.env.NEXT_PUBLIC_VALHALLA_URL || 'https://valhalla1.openstreetmap.de/route',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(valhallaRequest)
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error(`Valhalla API error: ${response.status}`);
-            }
-
-            const data = await response.json();
-
-            // Decode polyline to get coordinates
-            const shape = data.trip.legs[0]?.shape;
-            if (!shape) {
-                throw new Error('No route shape returned');
-            }
-
-            const coordinates = decodePolyline(shape, 6);
-
-            return {
-                coordinates,
-                distance: data.trip.summary.length,
-                duration: data.trip.summary.time / 60, // Convert to minutes
-                avoidedClosures: excludeLocations.length,
-                excludedPoints: excludeLocations
-            };
-        } catch (error) {
-            console.error('Valhalla routing error:', error);
-            throw new Error('Failed to calculate route');
-        }
-    }, []);
-
-    // Baseline route for the comparison card — always direct Valhalla, no exclusions.
-    const calculateDirectRoute = useCallback((
-        source: RoutePoint,
-        destination: RoutePoint,
-        mode: TransportationMode
-    ): Promise<CalculatedRoute> => {
-        return calculateValhallaRoute(source, destination, mode, []);
-    }, [calculateValhallaRoute]);
-
     // Closure-aware route via backend; returns the route plus the closures it used.
     const calculateClosureAwareRoute = useCallback(async (
         source: RoutePoint,
@@ -228,21 +145,8 @@ const ClosureAwareRoutingPage: React.FC = () => {
 
         const data = await response.json();
 
-        const shape = data.trip?.legs?.[0]?.shape;
-        if (!shape) {
-            throw new Error('No route shape returned');
-        }
-
-        const coordinates = decodePolyline(shape, 6);
-
         return {
-            route: {
-                coordinates,
-                distance: data.trip.summary.length,
-                duration: data.trip.summary.time / 60, // Convert to minutes
-                avoidedClosures: data.excluded_closures ?? 0,
-                excludedPoints: []
-            },
+            route: toCalculatedRoute(data.trip, data.excluded_closures ?? 0),
             // Closures the backend fetched and excluded; used for display.
             closures: (data.closures ?? []) as Closure[]
         };
@@ -262,7 +166,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
             // Run direct and closure-aware routes in parallel; closures come from the
             // backend on success, or from a bbox fetch on the 400/404 fallback path.
             const [directRouteResult, closureAwareResult] = await Promise.all([
-                calculateDirectRoute(sourcePoint, destinationPoint, transportationMode),
+                calculateValhallaRoute(sourcePoint, destinationPoint, transportationMode),
                 (async (): Promise<{ route: CalculatedRoute; closures: Closure[] }> => {
                     try {
                         return await calculateClosureAwareRoute(sourcePoint, destinationPoint, transportationMode);
@@ -272,26 +176,9 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         // exclude them client-side via Valhalla.
                         const bbox = calculateBoundingBox(sourcePoint, destinationPoint);
                         const fallbackClosures: Closure[] = await fetchClosuresInPath(bbox);
-                        const excludeLocations: [number, number][] = [];
-			let avoidedClosures = 0;
-                        fallbackClosures.forEach((closure: Closure) => {
-                            if (closure.status !== 'active' || !doesClosureAffectMode(closure, transportationMode) || !closure.geometry) return;
-                            if (closure.geometry.type === 'Point') {
-                                const [lng, lat] = closure.geometry.coordinates as number[];
-                                excludeLocations.push([lat, lng]);
-				avoidedClosures++;
-                            } else if (closure.geometry.type === 'LineString') {
-                                const coordinates = closure.geometry.coordinates as number[][];
-                                coordinates.forEach(([lng, lat]) => {
-                                    excludeLocations.push([lat, lng]);
-                                });
-                                if (coordinates.length > 0) {
-                                    avoidedClosures++;
-                                }
-                            }
-                        });
-                        const route = await calculateValhallaRoute(sourcePoint, destinationPoint, transportationMode, excludeLocations);
-			route.avoidedClosures = avoidedClosures;
+                        const route = await calculateValhallaRoute(
+                            sourcePoint, destinationPoint, transportationMode, fallbackClosures
+                        );
                         return { route, closures: fallbackClosures };
                     }
                 })(),
@@ -307,7 +194,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
         } finally {
             setIsCalculating(false);
         }
-    }, [sourcePoint, destinationPoint, transportationMode, calculateBoundingBox, fetchClosuresInPath, calculateDirectRoute, calculateClosureAwareRoute, calculateValhallaRoute]);
+    }, [sourcePoint, destinationPoint, transportationMode, calculateBoundingBox, fetchClosuresInPath, calculateClosureAwareRoute]);
 
     // Clear route
     const handleClearRoute = useCallback(() => {
@@ -654,42 +541,6 @@ const ClosureAwareRoutingPage: React.FC = () => {
         </div>
     );
 };
-
-// Polyline decoder (precision 6 for Valhalla)
-function decodePolyline(str: string, precision: number = 6): [number, number][] {
-    let index = 0;
-    let lat = 0;
-    let lng = 0;
-    const coordinates: [number, number][] = [];
-    const factor = Math.pow(10, precision || 5);
-
-    while (index < str.length) {
-        let b, shift = 0, result = 0;
-        do {
-            b = str.charCodeAt(index++) - 63;
-            result |= (b & 0x1f) << shift;
-            shift += 5;
-        } while (b >= 0x20);
-
-        const deltaLat = ((result & 1) !== 0 ? ~(result >> 1) : (result >> 1));
-        lat += deltaLat;
-
-        shift = 0;
-        result = 0;
-        do {
-            b = str.charCodeAt(index++) - 63;
-            result |= (b & 0x1f) << shift;
-            shift += 5;
-        } while (b >= 0x20);
-
-        const deltaLng = ((result & 1) !== 0 ? ~(result >> 1) : (result >> 1));
-        lng += deltaLng;
-
-        coordinates.push([lat / factor, lng / factor]);
-    }
-
-    return coordinates;
-}
 
 export default function ClosureAwareRoutingPageWrapper() {
     return <ClosureAwareRoutingPage />;

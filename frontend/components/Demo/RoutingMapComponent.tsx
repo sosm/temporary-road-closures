@@ -1,4 +1,6 @@
 "use client"
+import type { RoutePoint } from '@/services/valhallaApi';
+import type { CalculatedRoute } from '@/services/comparisonRouting';
 import React, { useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
@@ -22,20 +24,6 @@ L.Icon.Default.mergeOptions({
 // Import the hook
 import { useChicagoMapCenter } from '@/hooks/useMapCenter';
 import { useLocationStatus } from '@/context/LocationContext';
-
-interface RoutePoint {
-  lat: number;
-  lng: number;
-  address?: string;
-}
-
-interface CalculatedRoute {
-  coordinates: [number, number][];
-  distance: number;
-  duration: number;
-  avoidedClosures: number;
-  excludedPoints: [number, number][];
-}
 
 import { Closure } from '@/services/api';
 

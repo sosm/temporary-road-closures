@@ -1,3 +1,5 @@
+import type { RoutePoint } from '@/services/valhallaApi';
+import type { CalculatedRoute } from '@/services/comparisonRouting';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { 
@@ -15,20 +17,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { cn } from '@/utils/utils';
 import { TransportationMode } from '@/utils/routing-utils';
 import { labelFor, PhotonFeature } from "@/hooks/usePhotonSearch";
-
-interface RoutePoint {
-    lat: number;
-    lng: number;
-    address?: string;
-}
-
-interface CalculatedRoute {
-    coordinates: [number, number][];
-    distance: number;
-    duration: number;
-    avoidedClosures: number;
-    excludedPoints: [number, number][];
-}
 
 interface RoutingFormProps {
     sourcePoint: RoutePoint | null;
