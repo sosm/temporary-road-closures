@@ -248,9 +248,13 @@ const ClosureAwareRoutingPage: React.FC = () => {
         };
     }, []);
 
-    // Handle route calculation
-    const handleCalculateRoute = useCallback(async () => {
-        if (!sourcePoint || !destinationPoint) {
+    // Handle route calculation. The points can be passed in explicitly when the
+    // caller has just changed them and the state update has not landed yet.
+    const handleCalculateRoute = useCallback(async (
+        start: RoutePoint | null = sourcePoint,
+        end: RoutePoint | null = destinationPoint
+    ) => {
+        if (!start || !end) {
             setError('Please select both source and destination points');
             return;
         }
@@ -262,15 +266,15 @@ const ClosureAwareRoutingPage: React.FC = () => {
             // Run direct and closure-aware routes in parallel; closures come from the
             // backend on success, or from a bbox fetch on the 400/404 fallback path.
             const [directRouteResult, closureAwareResult] = await Promise.all([
-                calculateDirectRoute(sourcePoint, destinationPoint, transportationMode),
+                calculateDirectRoute(start, end, transportationMode),
                 (async (): Promise<{ route: CalculatedRoute; closures: Closure[] }> => {
                     try {
-                        return await calculateClosureAwareRoute(sourcePoint, destinationPoint, transportationMode);
+                        return await calculateClosureAwareRoute(start, end, transportationMode);
                     } catch (err: any) {
                         if (err?.status !== 400 && err?.status !== 404) throw err;
                         // Fallback: fetch closures by bbox and
                         // exclude them client-side via Valhalla.
-                        const bbox = calculateBoundingBox(sourcePoint, destinationPoint);
+                        const bbox = calculateBoundingBox(start, end);
                         const fallbackClosures: Closure[] = await fetchClosuresInPath(bbox);
                         const excludeLocations: [number, number][] = [];
 			let avoidedClosures = 0;
@@ -290,7 +294,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                                 }
                             }
                         });
-                        const route = await calculateValhallaRoute(sourcePoint, destinationPoint, transportationMode, excludeLocations);
+                        const route = await calculateValhallaRoute(start, end, transportationMode, excludeLocations);
 			route.avoidedClosures = avoidedClosures;
                         return { route, closures: fallbackClosures };
                     }
@@ -323,6 +327,18 @@ const ClosureAwareRoutingPage: React.FC = () => {
         // Clear existing routes when mode changes
         handleClearRoute();
     }, [handleClearRoute]);
+
+    // Swap origin and destination. Closures can affect only one direction, so a
+    // route that was already shown is recalculated for the new direction.
+    const handleReverseRoute = useCallback(() => {
+        const hadRoute = route !== null;
+        setSourcePoint(destinationPoint);
+        setDestinationPoint(sourcePoint);
+        handleClearRoute();
+        if (hadRoute) {
+            handleCalculateRoute(destinationPoint, sourcePoint);
+        }
+    }, [route, sourcePoint, destinationPoint, handleClearRoute, handleCalculateRoute]);
 
     // Handle Selection Toggle from RoutingForm
     const handleSelectionToggle = useCallback((type: 'source' | 'destination') => {
@@ -480,6 +496,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                     onTransportationModeChange={handleTransportationModeChange}
                     onCalculateRoute={handleCalculateRoute}
                     onClearRoute={handleClearRoute}
+                    onReverseRoute={handleReverseRoute}
                     isCalculating={isCalculating}
                     route={route}
                     directRoute={directRoute}
