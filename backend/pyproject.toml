@@ -10,7 +10,7 @@ readme = "README.md"
 python = "^3.11"
 fastapi = "^0.115"
 gunicorn = "21.2.0"
-uvicorn = {extras = ["standard"], version = "^0.24.0"}
+uvicorn = {extras = ["standard"], version = ">=0.24,<0.59"}
 sqlalchemy = "^2.0.23"
 # alembic = "^1.12.1"
 psycopg2-binary = "^2.9.9"
