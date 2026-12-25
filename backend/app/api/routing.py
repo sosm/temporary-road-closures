@@ -73,9 +73,11 @@ async def closure_aware_route(
     **Parameters:**
     - **start** / **end**: GeoJSON Point geometries (``[lon, lat]``).
     - **mode**: ``auto`` | ``bicycle`` | ``pedestrian`` (Valhalla costing model).
+    - **at**: optional ISO 8601 time to route at; defaults to now.
 
     **Behaviour:**
-    1. Queries currently-active closures that affect the chosen mode.
+    1. Queries closures active at ``at`` (default: now) that affect the
+       chosen mode.
     2. Buffers each into a metric-correct avoidance polygon
        (LineString 10m, Point 15m; Polygon/MultiPolygon used as-is).
     3. Sends them to Valhalla as ``exclude_polygons``.
@@ -102,6 +104,7 @@ async def closure_aware_route(
             mode=request.mode,
             closure_service=closure_service,
             spatial_service=spatial_service,
+            at=request.at,
         )
     except RoutingError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message)

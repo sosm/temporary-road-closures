@@ -3,6 +3,7 @@ Tests for closure-aware routing — request body construction, error mapping,
 and endpoint integration (auto / bicycle / pedestrian).
 """
 
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
@@ -375,6 +376,85 @@ async def test_endpoint_no_closures_omits_exclude_polygons(mode):
     body = mock_post.call_args.kwargs["json"]
     assert body["costing"] == mode
     assert "exclude_polygons" not in body
+
+
+# --------------------------------------------------------------------------- #
+# Target time (``at``) — issue #106
+# --------------------------------------------------------------------------- #
+_AT = datetime(2025, 6, 1, 12, 0, tzinfo=timezone.utc)
+
+
+@pytest.mark.asyncio
+async def test_service_passes_target_time_to_closure_query():
+    closure_service = _mock_closure_service([])
+    cm, _ = _patch_service_valhalla(_mock_response())
+    with cm:
+        await get_route_with_closures(
+            _START, _END, RoutingMode.AUTO, closure_service,
+            _real_spatial_service(), at=_AT,
+        )
+    closure_service.get_active_closures_for_mode.assert_called_once_with(
+        RoutingMode.AUTO, at=_AT
+    )
+
+
+def test_active_closures_query_uses_target_time():
+    """The closure time window is checked against ``at`` instead of now."""
+    from app.services.closure_service import ClosureService
+
+    db = MagicMock()
+    db.query.return_value.filter.return_value.all.return_value = []
+    ClosureService(db).get_active_closures_for_mode(RoutingMode.AUTO, at=_AT)
+
+    filters = db.query.return_value.filter.call_args.args
+    bound_values = [
+        value for expr in filters for value in expr.compile().params.values()
+    ]
+    assert bound_values.count(_AT) == 2  # start_time <= at, end_time > at
+
+
+async def _post_route_body(body):
+    app.dependency_overrides[get_db] = lambda: MagicMock()
+    mock_service = MagicMock()
+    mock_service.get_active_closures_for_mode.return_value = []
+    cm, _ = _patch_service_valhalla(_mock_response())
+    try:
+        with patch("app.api.routing.ClosureService", return_value=mock_service), cm:
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                resp = await client.post("/api/v1/routing/closure-aware", json=body)
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+    return resp, mock_service
+
+
+@pytest.mark.asyncio
+async def test_endpoint_defaults_to_now_without_target_time():
+    resp, service = await _post_route_body(_ROUTE_BODY)
+    assert resp.status_code == 200, resp.text
+    assert service.get_active_closures_for_mode.call_args.kwargs["at"] is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("value", ["2025-06-01T12:00:00Z", "2025-06-01T14:00:00+02:00"])
+async def test_endpoint_passes_target_time(value):
+    resp, service = await _post_route_body({**_ROUTE_BODY, "at": value})
+    assert resp.status_code == 200, resp.text
+    assert service.get_active_closures_for_mode.call_args.kwargs["at"] == _AT
+
+
+@pytest.mark.asyncio
+async def test_endpoint_treats_naive_target_time_as_utc():
+    resp, service = await _post_route_body({**_ROUTE_BODY, "at": "2025-06-01T12:00:00"})
+    assert resp.status_code == 200, resp.text
+    at = service.get_active_closures_for_mode.call_args.kwargs["at"]
+    assert at == _AT and at.tzinfo is not None
+
+
+@pytest.mark.asyncio
+async def test_endpoint_rejects_invalid_target_time():
+    resp, _ = await _post_route_body({**_ROUTE_BODY, "at": "next tuesday"})
+    assert resp.status_code == 422
 
 
 def test_valhalla_image_pinned_to_3_9_3():

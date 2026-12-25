@@ -1,12 +1,14 @@
 "use client"
 import React from 'react';
+import Link from 'next/link';
 import { Calendar, Clock, MapPin, User, AlertCircle, Zap, Building2, Navigation, Edit3, Trash2, Target, Route as RouteIcon, TriangleAlert, Search } from 'lucide-react';
 import { format, isAfter, isBefore, formatDistanceToNow } from 'date-fns';
 import { formatClosureTime } from '@/utils/closure-time';
 import { formatTransportMode } from '@/utils/routing-utils';
+import { routingTestUrl } from '@/utils/routing-time';
 import { useClosures } from '@/context/ClosuresContext';
 import { Closure } from '@/services/api';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -432,6 +434,19 @@ const ClosuresListPanel: React.FC<ClosuresListPanelProps> = ({ isOpen, onClose, 
                                                 />
                                             </div>
                                             {isSelected && <ClosureVoting closure={closure} />}
+
+                                            {/* Routing only avoids confirmed closures, so planned and expired ones get no test link */}
+                                            {isSelected && (status === 'active' || status === 'upcoming') && (
+                                                <Link
+                                                    href={routingTestUrl(closure)}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    title="Open routing at a time during this closure"
+                                                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3 gap-1.5 text-xs')}
+                                                >
+                                                    <RouteIcon className="w-3.5 h-3.5" />
+                                                    Test routing
+                                                </Link>
+                                            )}
 
                                             {/* Validation Status */}
                                             {!closure.is_valid && (
