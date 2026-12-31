@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { 
     MapPin, Navigation, Route, Zap, AlertTriangle, 
-    RotateCcw, ArrowRight, Clock, TrendingUp, Car, 
+    RotateCcw, ArrowRight, ArrowUpDown, Clock, TrendingUp, Car, 
     Bike, User, CheckCircle2, Info, AlertCircle, 
     SeparatorHorizontal, Loader2 
 } from 'lucide-react';
@@ -40,6 +40,7 @@ interface RoutingFormProps {
     onTransportationModeChange: (mode: TransportationMode) => void;
     onCalculateRoute: () => void;
     onClearRoute: () => void;
+    onReverseRoute: () => void;
     isCalculating: boolean;
     route: CalculatedRoute | null;
     directRoute: CalculatedRoute | null;
@@ -91,6 +92,7 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
     onTransportationModeChange,
     onCalculateRoute,
     onClearRoute,
+    onReverseRoute,
     isCalculating,
     route,
     directRoute,
@@ -106,6 +108,7 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
         handleSubmit,
         formState: { errors },
         setValue,
+        getValues,
         watch
     } = useForm<FormData>();
 
@@ -167,6 +170,14 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
         if (isSelectingSource || isSelectingDestination) {
             onSelectionToggle(isSelectingSource ? 'source' : 'destination');
         }
+    };
+
+    const handleReverse = () => {
+        // Swap typed text too, for a side that has no point selected yet.
+        const sourceText = getValues('source') ?? '';
+        setValue('source', getValues('destination') ?? '');
+        setValue('destination', sourceText);
+        onReverseRoute();
     };
 
     const formatCoordinate = (lat: number, lng: number) => {
@@ -324,6 +335,22 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                             </div>
                         </div>
                     )}
+                </div>
+
+                {/* Reverse direction */}
+                <div className="flex justify-center">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleReverse}
+                        disabled={isCalculating}
+                        className="h-8 px-3 gap-1.5 rounded-full text-xs font-bold"
+                        title="Swap origin and destination"
+                    >
+                        <ArrowUpDown className="w-3.5 h-3.5" />
+                        Reverse route
+                    </Button>
                 </div>
 
                 {/* Destination */}
