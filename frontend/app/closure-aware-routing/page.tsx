@@ -1,6 +1,7 @@
 "use client"
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, Suspense } from 'react';
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
 import { Toaster } from '@/components/ui/sonner';
 import { Navigation, Route, MapPin, Info, Car, Bike, User, Target, Check, TriangleAlert } from 'lucide-react';
 import RoutingForm from '@/components/Demo/RoutingForm';
@@ -19,6 +20,7 @@ import DemoControlPanel from '@/components/Demo/DemoControlPanel';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { MobileResponsiveStack } from '@/components/Layout/MobileResponsiveStack';
 import { doesClosureAffectMode, TransportationMode } from '@/utils/routing-utils';
+import { fromDateTimeLocal, isClosureActiveAt, toDateTimeLocal } from '@/utils/routing-time';
 
 // Dynamically import map to avoid SSR issues
 const RoutingMapComponent = dynamic(
@@ -64,6 +66,10 @@ const ClosureAwareRoutingPage: React.FC = () => {
     const [isSelectingSource, setIsSelectingSource] = useState(false);
     const [isSelectingDestination, setIsSelectingDestination] = useState(false);
     const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number } | null>(null);
+    // Departure time as a datetime-local value; '' means now. ?at=<ISO time>
+    // (used by the closure popup's "Test routing" button) sets the initial value.
+    const searchParams = useSearchParams();
+    const [departureTime, setDepartureTime] = useState(() => toDateTimeLocal(searchParams.get('at')));
     const isMobile = useIsMobile();
 
     const { status: locationStatus } = useLocationStatus();
@@ -187,12 +193,14 @@ const ClosureAwareRoutingPage: React.FC = () => {
     const calculateClosureAwareRoute = useCallback(async (
         source: RoutePoint,
         destination: RoutePoint,
-        mode: TransportationMode
+        mode: TransportationMode,
+        at?: string
     ): Promise<{ route: CalculatedRoute; closures: Closure[] }> => {
         const requestBody = {
             start: { type: 'Point' as const, coordinates: [source.lng, source.lat] },
             end: { type: 'Point' as const, coordinates: [destination.lng, destination.lat] },
             mode,
+            at,
         };
 
         let response: Response;
@@ -257,6 +265,8 @@ const ClosureAwareRoutingPage: React.FC = () => {
 
         setIsCalculating(true);
         setError(null);
+        const at = fromDateTimeLocal(departureTime);
+        const atDate = at ? new Date(at) : new Date();
 
         try {
             // Run direct and closure-aware routes in parallel; closures come from the
@@ -265,7 +275,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                 calculateDirectRoute(sourcePoint, destinationPoint, transportationMode),
                 (async (): Promise<{ route: CalculatedRoute; closures: Closure[] }> => {
                     try {
-                        return await calculateClosureAwareRoute(sourcePoint, destinationPoint, transportationMode);
+                        return await calculateClosureAwareRoute(sourcePoint, destinationPoint, transportationMode, at);
                     } catch (err: any) {
                         if (err?.status !== 400 && err?.status !== 404) throw err;
                         // Fallback: fetch closures by bbox and
@@ -275,7 +285,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
                         const excludeLocations: [number, number][] = [];
 			let avoidedClosures = 0;
                         fallbackClosures.forEach((closure: Closure) => {
-                            if (closure.status !== 'active' || !doesClosureAffectMode(closure, transportationMode) || !closure.geometry) return;
+                            if (closure.status !== 'active' || !isClosureActiveAt(closure, atDate) || !doesClosureAffectMode(closure, transportationMode) || !closure.geometry) return;
                             if (closure.geometry.type === 'Point') {
                                 const [lng, lat] = closure.geometry.coordinates as number[];
                                 excludeLocations.push([lat, lng]);
@@ -307,7 +317,7 @@ const ClosureAwareRoutingPage: React.FC = () => {
         } finally {
             setIsCalculating(false);
         }
-    }, [sourcePoint, destinationPoint, transportationMode, calculateBoundingBox, fetchClosuresInPath, calculateDirectRoute, calculateClosureAwareRoute, calculateValhallaRoute]);
+    }, [sourcePoint, destinationPoint, transportationMode, departureTime, calculateBoundingBox, fetchClosuresInPath, calculateDirectRoute, calculateClosureAwareRoute, calculateValhallaRoute]);
 
     // Clear route
     const handleClearRoute = useCallback(() => {
@@ -321,6 +331,12 @@ const ClosureAwareRoutingPage: React.FC = () => {
     const handleTransportationModeChange = useCallback((mode: TransportationMode) => {
         setTransportationMode(mode);
         // Clear existing routes when mode changes
+        handleClearRoute();
+    }, [handleClearRoute]);
+
+    // A route calculated for another time may avoid different closures.
+    const handleDepartureTimeChange = useCallback((value: string) => {
+        setDepartureTime(value);
         handleClearRoute();
     }, [handleClearRoute]);
 
@@ -478,6 +494,8 @@ const ClosureAwareRoutingPage: React.FC = () => {
                     onSourceChange={setSourcePoint}
                     onDestinationChange={setDestinationPoint}
                     onTransportationModeChange={handleTransportationModeChange}
+                    departureTime={departureTime}
+                    onDepartureTimeChange={handleDepartureTimeChange}
                     onCalculateRoute={handleCalculateRoute}
                     onClearRoute={handleClearRoute}
                     isCalculating={isCalculating}
@@ -692,5 +710,10 @@ function decodePolyline(str: string, precision: number = 6): [number, number][] 
 }
 
 export default function ClosureAwareRoutingPageWrapper() {
-    return <ClosureAwareRoutingPage />;
+    // useSearchParams needs a Suspense boundary for the production build.
+    return (
+        <Suspense>
+            <ClosureAwareRoutingPage />
+        </Suspense>
+    );
 }

@@ -2,8 +2,9 @@
 Pydantic schemas for closure-aware routing requests and responses.
 """
 
+from datetime import datetime, timezone
 from enum import Enum
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -52,6 +53,21 @@ class RouteRequest(BaseModel):
             "pedestrian. Defaults to auto."
         ),
     )
+    at: Optional[datetime] = Field(
+        None,
+        description=(
+            "Time to route at (ISO 8601). Closures active at this time are "
+            "avoided. Defaults to now; a time without an offset is UTC."
+        ),
+    )
+
+    @field_validator("at")
+    @classmethod
+    def assume_utc(cls, v: Optional[datetime]) -> Optional[datetime]:
+        """Treat a naive time as UTC so it compares with stored times."""
+        if v is not None and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
 
     @field_validator("start", "end")
     @classmethod

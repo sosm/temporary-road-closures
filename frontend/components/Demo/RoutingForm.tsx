@@ -38,6 +38,8 @@ interface RoutingFormProps {
     onSourceChange: (point: RoutePoint | null) => void;
     onDestinationChange: (point: RoutePoint | null) => void;
     onTransportationModeChange: (mode: TransportationMode) => void;
+    departureTime: string;
+    onDepartureTimeChange: (value: string) => void;
     onCalculateRoute: () => void;
     onClearRoute: () => void;
     isCalculating: boolean;
@@ -89,6 +91,8 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
     onSourceChange,
     onDestinationChange,
     onTransportationModeChange,
+    departureTime,
+    onDepartureTimeChange,
     onCalculateRoute,
     onClearRoute,
     isCalculating,
@@ -396,6 +400,40 @@ const RoutingForm: React.FC<RoutingFormProps> = ({
                             </div>
                         </div>
                     )}
+                </div>
+
+                {/* Departure time: empty means now */}
+                <div className="space-y-3">
+                    <Label htmlFor="departure-time" className="flex items-center space-x-2 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">
+                        <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center">
+                            <Clock className="w-3 h-3 text-blue-600" />
+                        </div>
+                        <span>Departure Time</span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                        <Input
+                            id="departure-time"
+                            type="datetime-local"
+                            value={departureTime}
+                            onChange={(event) => onDepartureTimeChange(event.target.value)}
+                            className="flex-1"
+                        />
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onDepartureTimeChange('')}
+                            disabled={!departureTime}
+                            className="h-9 px-4 rounded-full shrink-0"
+                        >
+                            Now
+                        </Button>
+                    </div>
+                    <p className="text-xs text-gray-500">
+                        {departureTime
+                            ? 'Closures active at this time are avoided.'
+                            : 'Closures active now are avoided. Pick a time to test a future closure.'}
+                    </p>
                 </div>
 
                 <div className="flex items-center gap-1.5 p-1 bg-gray-100/80 rounded-full mt-4">

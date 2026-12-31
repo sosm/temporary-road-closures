@@ -6,7 +6,8 @@ polygons, and sends them to Valhalla as exclude_polygons.
 """
 
 import logging
-from typing import Any, Dict, List, Tuple
+from datetime import datetime
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
@@ -113,14 +114,17 @@ async def get_route_with_closures(
     mode: RoutingMode,
     closure_service: ClosureService,
     spatial_service: SpatialService,
+    at: Optional[datetime] = None,
 ) -> Tuple[Dict[str, Any], int, List[Dict[str, Any]]]:
     """Compute a Valhalla route that avoids active closures for ``mode``.
+
+    ``at`` selects the closures active at that time; ``None`` means now.
 
     Returns ``(valhalla_json, excluded_closures_count, closures)``.
 
     Raises ``RoutingError`` with an appropriate HTTP status on failure.
     """
-    closures = closure_service.get_active_closures_for_mode(mode)
+    closures = closure_service.get_active_closures_for_mode(mode, at=at)
     exclude_polygons = _exclude_polygons_from_closures(closures, spatial_service)
 
     body: Dict[str, Any] = {

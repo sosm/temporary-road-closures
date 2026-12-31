@@ -25,6 +25,7 @@ import { PersistedMapView } from "@/components/Map/PersistedMapView";
 import { MapSizeInvalidator } from "@/components/Map/MapSizeInvalidator";
 import LocationSearch from "@/components/Map/LocationSearch";
 import { formatClosureTime } from '@/utils/closure-time';
+import { routingTestUrl } from '@/utils/routing-time';
 import { focusMapOnClosure } from '@/utils/map-focus';
 import { escapeHtml } from '@/utils/escape-html';
 import ClosureVoting from '@/components/Map/ClosureVoting';
@@ -714,6 +715,13 @@ export function createClosurePopup(closure: Closure): string {
                         style="font-size:0.75rem;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;cursor:pointer;background:#f9fafb;">
                         🔗 Copy link
                     </button>
+                    ${closure.status === 'active' ? `
+                    <a
+                        href="${routingTestUrl(closure)}"
+                        title="Open routing at a time during this closure"
+                        style="font-size:0.75rem;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#f9fafb;color:inherit;text-decoration:none;margin-left:4px;display:inline-block;">
+                        🧭 Test routing
+                    </a>` : ''}
                 </div>
             </div>
         </div>
