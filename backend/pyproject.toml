@@ -8,7 +8,7 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.11"
-fastapi = "^0.115"
+fastapi = ">=0.115,<0.170"
 gunicorn = "21.2.0"
 uvicorn = {extras = ["standard"], version = ">=0.24,<0.59"}
 sqlalchemy = "^2.0.23"
