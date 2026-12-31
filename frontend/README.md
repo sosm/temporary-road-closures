@@ -290,7 +290,8 @@ frontend/
     - The frontend shows a comparison against a direct (closure-agnostic) route
     - For current geographic coverage, see the [user guide](../docs/user-guide.md#explore-a-closure-aware-route).
       On a backend `400`/`404`, the frontend falls back to a direct Valhalla call,
-      excluding closures client-side.
+      excluding up to 49 points from active closures affecting the selected mode.
+      The fallback counts a closure once if at least one of its points was sent.
 5. **Review Results**:
     - Distance and time comparison
     - Number of closures avoided

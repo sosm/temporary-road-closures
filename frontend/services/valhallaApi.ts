@@ -20,6 +20,7 @@ export interface ValhallaLocation {
 
 export interface ValhallaRequest {
     locations: ValhallaLocation[];
+    exclude_locations?: Pick<ValhallaLocation, 'lat' | 'lon'>[];
     costing: 'auto' | 'bicycle' | 'pedestrian' | 'motorcycle' | 'bus' | 'taxi';
     costing_options?: {
         auto?: {
@@ -181,7 +182,6 @@ export class ValhallaAPI {
     async getRoute(request: ValhallaRequest, signal?: AbortSignal): Promise<ValhallaResponse> {
         try {
             console.log('🗺️ Calling Valhalla API:', this.apiUrl);
-            console.log('📍 Request:', JSON.stringify(request, null, 2));
 
             const response = await axios.post(this.apiUrl, request, {
                 headers: {
@@ -354,6 +354,7 @@ export interface RoutePoint {
     lat: number;
     lng: number;
     index?: number;
+    address?: string;
 }
 
 export interface RoutingState {
